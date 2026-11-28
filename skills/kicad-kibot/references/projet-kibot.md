@@ -3,12 +3,26 @@
 ## Démarrer
 
 ```
-python -I scripts/new_project.py C:\...\OPEN_TEMP --name OPEN_TEMP --board THERMOTRACKER ^
-    --repo foukouda/OPEN_TEMP --tagline "Temperature sensing board" --fab jlcpcb-4l
+python -I scripts/new_project.py C:\...\OPEN-TEMP --name OPEN_TEMP --board AD7124-8 ^
+    --repo foukouda/OPEN_TEMP --tagline "Temperature sensing board" --fab jlcpcb-4l ^
+    --main-sheet "AD7124-8 - ADC" --frontend-sheet "NTC - Thermistors"
 ```
 
+Le projet part du **squelette maison** (`assets/skeleton/`) : dix feuilles A3 déjà au style
+OPEN_PHASE (page de garde, Block Diagram, Project Architecture, feuille du circuit principal,
+feuille du front-end, Power Supply - Analog Rails, Connectors, Holes - Fiducials avec H1-H4 M3,
+Power - Sequencing, Revision History), textes « À remplir », carte vide avec les couches de
+documentation KDT, stackup JLCPCB 4 couches, vernis blanc / sérigraphie noire. Ce squelette est
+tiré du premier OPEN_TEMP par `tools/make_skeleton.py` (dans le dépôt du skill) ; pour le changer,
+modifier un projet vide puis relancer cet outil.
+
 - Noms : projet `OPEN_<FONCTION>` en majuscules (OPEN_WEIGHT, OPEN_PHASE), dépôt GitHub du même
-  nom sous `foukouda`. `--board` est le nom imprimé dans les cartouches (OPEN_PHASE : PHASETRACKER).
+  nom sous `foukouda`. `--board` est le nom imprimé dans les cartouches (OPEN_PHASE : PHASETRACKER,
+  OPEN_WEIGHT : AD7190). `--main-sheet` et `--frontend-sheet` nomment les pages 4 et 5 par
+  fonction ; le nom de feuille hiérarchique en découle (`AD7124-8 - ADC` → `AD7124-8_ADC`).
+- Après la création : ERC 1 (GND sans `PWR_FLAG` tant que l'alimentation n'est pas dessinée),
+  DRC `invalid_outline` et 4 `missing_footprint` (H1-H4 à passer sur le PCB avec F8) : normal pour
+  un projet vide.
 - `--fab` : `jlcpcb-4l` (JLCPCB 4 couches, JLC04161H-7628, minimums JLC) ou `pcbway-6l-2oz`
   (règles PCBWay utilisées par OPEN_PHASE). Pour un autre fabricant, écrire un `.kicad_dru` avec
   ses minimums en gardant le bloc « Silkscreen » (texte ≥ 0,8 mm, trait ≥ 0,15 mm, pastille ↔
@@ -18,15 +32,17 @@ python -I scripts/new_project.py C:\...\OPEN_TEMP --name OPEN_TEMP --board THERM
 - Projet existant : `--existing`. Les `.kicad_*` ne sont pas touchés ; renommer ensuite les
   feuilles et compléter les pages à la main (voir plus bas), en suivant [modifications-sures.md](modifications-sures.md).
 
-Le template est **KDT_Hierarchical_KiBot** (nguyen-v, MIT), épinglé au commit `079a4ec` : c'est
-la base d'OPEN_PHASE et d'OPEN_WEIGHT, éprouvée avec KiBot `v2_dk10`. Ne monter de version
-(`--kdt-ref`) qu'en vérifiant une CI complète sur un projet de test.
+Le template est **KDT_Hierarchical_KiBot** (nguyen-v, MIT), épinglé au commit `82d3b1f` : la base
+d'OPEN_PHASE et d'OPEN_WEIGHT (`079a4ec`) plus `collect_images: 'no'` sur les sorties `report`,
+sans quoi la CI `DRAFT` d'une carte sans contour plante (KiBot ≥ 1.9.1 lance d'abord toutes les
+impressions PCB, et la note de fabrication ne trouve pas de table de perçage ; vu sur OPEN_TEMP).
+Ne monter de version (`--kdt-ref`) qu'en vérifiant une CI complète sur un projet de test.
 
 ## Ce que le standard change par rapport au template KDT
 
 | Fichier | Changement |
 |---|---|
-| `.github/workflows/ci.yaml` | Étapes KiCad 10 (`INTI-CMNB/KiBot@v2_dk10`), `kicad_version: 10`, groupe `all_group_k9` pour 9 et 10, variante `PRELIMINARY` au départ |
+| `.github/workflows/ci.yaml` | Étapes KiCad 10 (`INTI-CMNB/KiBot@v2_dk10`), `kicad_version: 10`, groupe `all_group_k9` pour 9 et 10 ; variante `DRAFT` pour un nouveau projet, `PRELIMINARY` dans le fichier pour un projet existant |
 | `kibot_yaml/kibot_main.yaml` | `definitions:` remplies : PROJECT_NAME, BOARD_NAME, COMPANY `OPEN THRUST LAB`, DESIGNER `SIEBERT DIMITRY`, LOGO `Logos/LOGO.png`, GIT_URL. `MPN_FIELD: 'Manufacturer_Part_Number'` et `MAN_FIELD: 'Manufacturer_Name'` : les noms de champs des symboles (style SamacSys), sinon les colonnes MPN de la BOM restent vides |
 | `kibot_yaml/kibot_globals.yaml` | Couleurs nommées pour les notes de fabrication (`white` / `black`) car le stackup utilise une couleur personnalisée |
 | `kibot_yaml/kibot_pre_set_text_variables.yaml` | Commentaire : comment ajouter une colonne de version à la page Revision History après un tag |
@@ -83,13 +99,15 @@ Tout ce que la carte utilise est dans le dépôt, pour qu'un clone neuf s'ouvre 
 
 | Variante | Quand |
 |---|---|
-| `DRAFT` | Schéma seul, tout début |
-| `PRELIMINARY` | Schéma + PCB sans blocage ERC/DRC : réglage de départ |
+| `DRAFT` | Schéma, netlist, BOM, README : tant que le PCB n'a pas de contour (départ de `new_project.py`) |
+| `PRELIMINARY` | Schéma + PCB sans blocage ERC/DRC : dès que le PCB a un contour |
 | `CHECKED` | Dès que ERC et DRC sont à 0 : changer `kibot_variant` dans `ci.yaml` |
 | `RELEASED` | Automatique sur un tag `X.Y.Z` (sans « v ») poussé sur `main` |
 
 - La CI tourne à chaque push sur `dev` et `main` et ajoute un commit « Update Outputs » :
   `git pull` avant de retoucher le projet. Ne jamais modifier les sorties générées à la main.
+- Le push qui crée le dépôt, et celui d'une branche identique à `main`, ne lancent pas la CI
+  (filtre `paths-ignore`) : lancer le premier passage avec `gh workflow run CI --ref dev`.
 - Si l'étape `notes` plante avec « Wrong number of attributes for polyline » : retirer les
   `(fill …)` des polylignes de niveau feuille (vu en septembre 2026 ; KiBot v2_dk10 de novembre
   2026 lit les `(fill (type none))` écrits par KiCad 10 sans problème).

@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+-   New projects start from the house skeleton (ten A3 sheets in the OPEN_PHASE style, empty
+    board, H1-H4) built from the first OPEN_TEMP by tools/make_skeleton.py, instead of the raw
+    KDT example sheets; --main-sheet / --frontend-sheet name pages 4 and 5
+
+### Fixed
+
+-   New projects start on the DRAFT variant and KDT 82d3b1f (collect_images 'no'):
+    the first CI run of a board without outline no longer fails
+
 ### Added
 
 -   Skill `kicad-kibot`: SKILL.md and six reference sheets (project and KiBot, schematic style,

@@ -52,7 +52,7 @@ quand une règle ne suffit pas, ouvrir la feuille ou la face du PCB équivalente
 
 | Script | Rôle |
 |---|---|
-| `new_project.py DEST --name OPEN_X --board NOM --repo foukouda/OPEN_X` | Nouveau projet : template KDT épinglé, fichiers maison, feuilles A3 stylées, `lib/` autonome, règles du fabricant, git `main` + `dev`. `--existing` : ajoute KiBot/CI/doc autour d'un projet existant sans toucher aux `.kicad_*`. |
+| `new_project.py DEST --name OPEN_X --board NOM --repo foukouda/OPEN_X` | Nouveau projet : squelette maison (dix feuilles A3 au style OPEN_PHASE, carte vide), ressources KDT épinglées, fichiers maison, CI en `DRAFT`, règles du fabricant, git `main` + `dev`. `--main-sheet` / `--frontend-sheet` nomment les pages 4 et 5. `--existing` : ajoute KiBot/CI/doc autour d'un projet existant sans toucher aux `.kicad_*`. |
 | `sch_style.py audit *.kicad_sch` | Contrôle le style : A3, titre, palette, panneaux présents sur les feuilles fonctionnelles. OPEN_PHASE et OPEN_WEIGHT sortent OK. |
 | `sch_style.py scaffold FEUILLE -o SORTIE` | Ajoute la colonne de notes et le panneau TEST POINTS (couleurs et cotes exactes). `band` et `tab` ajoutent un bandeau ou un onglet de voie. |
 | `sch_preview.py PROJET SORTIE [--pages 4,5] [--words]` | PDF puis PNG des feuilles, sur une copie. `--words` donne la position de chaque mot (chevauchements). |

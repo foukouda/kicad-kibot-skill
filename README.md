@@ -38,10 +38,11 @@ licence CERN-OHL-P v2.
 
 | Script | Rôle |
 |---|---|
-| `new_project.py` | Nouveau projet : template KDT épinglé (`079a4ec`), fichiers maison, feuilles A3 stylées, `lib/` autonome, git `main` + `dev`. `--existing` pour un projet déjà commencé |
+| `new_project.py` | Nouveau projet : squelette maison (dix feuilles A3 au style OPEN_PHASE, carte vide, H1-H4), ressources KDT épinglées (`82d3b1f`), CI en `DRAFT` tant que le PCB n'a pas de contour, fichiers maison, git `main` + `dev`. `--existing` pour un projet déjà commencé |
 | `sch_style.py` | `audit` (OPEN_PHASE et OPEN_WEIGHT sortent OK), `scaffold`, `band`, `tab`, `palette` |
 | `sch_preview.py` | Schéma → PDF → PNG sur une copie, positions des mots pour les chevauchements |
 | `kicad_check.py` | ERC + DRC avec parité, comptés par type, comparaison avant → après |
+| `tools/make_skeleton.py` (dépôt seulement) | Refait `assets/skeleton/` à partir d'un projet vide au style maison |
 
 ## Installer
 
