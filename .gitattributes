@@ -1,0 +1,11 @@
+* text=auto
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.kicad_wks -text
+*.kicad_dru -text
+*.yml -text
+*.yaml -text
+*.md -text
+*.py -text
+*.txt -text
