@@ -238,7 +238,7 @@ def main():
     today = datetime.date.today()
     values = {"PROJECT": a.name, "BOARD": a.board, "REPO": a.repo, "COMPANY": a.company,
               "DESIGNER": a.designer, "AUTHOR": a.author, "TAGLINE": a.tagline,
-              "YEAR": str(today.year), "DATE": today.isoformat(),
+              "YEAR": str(today.year), "DATE": today.isoformat(), "RELEASE_DATE": today.strftime("%d-%b-%Y"),
               "MAIN_FILE": a.main_sheet, "MAIN_NAME": sheet_name(a.main_sheet),
               "FE_FILE": a.frontend_sheet, "FE_NAME": sheet_name(a.frontend_sheet)}
     w = Writer(dest, a.force)

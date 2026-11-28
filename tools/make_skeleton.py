@@ -114,6 +114,9 @@ NAMES = [
     ('(property "BOARD_NAME" "AD7124-8")', '(property "BOARD_NAME" "__BOARD__")'),
     ('"BOARD_NAME": "AD7124-8"', '"BOARD_NAME": "__BOARD__"'),
     (SRC_NAME, "__PROJECT__"),
+    ('(date "2026-10-24")', '(date "__DATE__")'),
+    ('(property "RELEASE_DATE" "24-Oct-2026")', '(property "RELEASE_DATE" "__RELEASE_DATE__")'),
+    ('(property "RELEASE_DATE_NUM" "2026-10-24")', '(property "RELEASE_DATE_NUM" "__DATE__")'),
 ]
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
