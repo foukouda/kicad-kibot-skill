@@ -160,6 +160,8 @@ def start_in_draft(dest):
                           r"Uncomment when the PCB has an outline.\n\1\n-->", txt, count=1)
     if n != 1:
         sys.exit("readme.txt: 3D render block not found")
+    txt = txt.replace("| Layout iterations (current CI setting) |", "| Layout iterations |", 1)
+    txt = txt.replace("| Early design work |", "| Early design work (current CI setting) |", 1)
     readme.write_text(txt, encoding="utf-8", newline="\n")
 
 

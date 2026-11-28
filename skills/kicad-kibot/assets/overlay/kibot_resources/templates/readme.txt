@@ -176,7 +176,7 @@ Points found while checking the documentation against the netlist and the datash
     │  ├─ Assembly        # BoM, position files, assembly notes
     │  └─ Fabrication     # Gerbers, drill tables, fabrication notes
     │
-    ├─ Report             # ERC / DRC reports
+    ├─ Reports            # ERC / DRC reports
     ├─ Schematic          # Exported schematic PDFs
     ├─ Templates          # Drawing sheets and title block templates
     └─ Testing
@@ -197,6 +197,8 @@ The CI pipeline (`.github/workflows/ci.yaml`) runs KiBot on every push to `dev` 
 **Project metadata** (project name, board name, company, designer, logo, repository URL) is defined once in `kibot_yaml/kibot_main.yaml` (`definitions:` section) and propagated to title blocks, documents and this README.
 
 **Work tracking:** issues, labels and milestones follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**When the PCB has an outline and placed parts:** switch `kibot_variant` to `PRELIMINARY` in `ci.yaml` and uncomment the 3D renders at the top of `readme.txt`.
 
 **Release a new hardware revision:**
 
