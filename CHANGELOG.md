@@ -12,6 +12,8 @@
 
 -   New projects start on the DRAFT variant and KDT 82d3b1f (collect_images 'no'):
     the first CI run of a board without outline no longer fails
+-   DRAFT projects keep the README 3D renders commented out (DRAFT makes none); no duplicate
+    variant comment in ci.yaml; Computations/ and Images/ kept in git
 
 ### Added
 
