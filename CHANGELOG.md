@@ -20,7 +20,6 @@
     commit hash is gone from the title block, and the Power - Sequencing note no longer names
     OPEN_PHASE / OPEN_WEIGHT (make_skeleton.py keeps it that way and now flags these words)
 -   The README template links the company name to --website (new option) instead of a fixed URL
-
 -   New projects start on the DRAFT variant and KDT 82d3b1f (collect_images 'no'):
     the first CI run of a board without outline no longer fails
 -   DRAFT projects keep the README 3D renders commented out (DRAFT makes none); no duplicate
@@ -28,6 +27,9 @@
 
 ### Added
 
+-   `Logos/LOGO.svg`: vector README header logo, built from the original SVG by
+    `tools/make_logo_svg.py`, same look and framing as LOGO.png (kept for KiBot's HTML page);
+    the original logo SVGs are kept in `logo/`
 -   Skill `kicad-kibot`: SKILL.md and six reference sheets (project and KiBot, schematic style,
     PCB style, safe edits, verification, GitHub process), from OPEN_WEIGHT and OPEN_PHASE
 -   Scripts: `new_project.py`, `sch_style.py` (audit, scaffold, band, tab, palette),

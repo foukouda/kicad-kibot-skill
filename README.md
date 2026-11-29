@@ -407,7 +407,7 @@ Le standard est le même partout ; ce tableau dit où se règle ce qui change d'
 | Couleur du vernis et de la sérigraphie | Stackup du `.kicad_pcb` (blanc `#F4F4F0F5` et noir par défaut), à confirmer pour chaque carte ; garder les noms de couleur de `kibot_globals.yaml` en accord |
 | Voies répétées (canaux, phases, entrées) | `sch_style.py tab --label "<VOIE>"` pour l'onglet de chaque voie |
 | Couleurs des nets | `.kicad_pro` → `net_settings.net_colors` ; un nouveau rail prend une teinte libre et la garde (voir [Les couleurs](#les-couleurs)) |
-| Logo du cartouche | `Templates/KDT_Template_GIT.kicad_wks`, dans l'éditeur de cadres de KiCad. Logo du README : `Logos/LOGO.png` |
+| Logos | Cartouche : `Templates/KDT_Template_GIT.kicad_wks`, dans l'éditeur de cadres de KiCad (image bitmap seulement). En-tête du README : `Logos/LOGO.svg`. Page HTML des résultats KiBot : `Logos/LOGO.png` |
 | Sections du README du projet | `kibot_resources/templates/readme.txt` (SIMULATION, STARTUP SEQUENCE… s'enlèvent si la carte n'en a pas) |
 | Labels et jalons GitHub | Listes `LABELS` et `MILESTONES` de `.github/github_setup.py` du projet |
 
@@ -469,7 +469,9 @@ Le reste se fait à la main, en suivant [`modifications-sures.md`](skills/kicad-
 | `kibot_resources/` (autres dossiers) | KDT | Polices, thèmes de couleur, scripts et gabarits du template |
 | `Templates/KDT_Template_GIT.kicad_wks` | overlay | Cartouche avec le logo maison (pas de logo posé sur chaque feuille) |
 | `Templates/` (autres fichiers) | KDT | Autres cartouches du template |
-| `Logos/LOGO.png`, `Logos/LOGO_INGENIERIE_FRANCE_title_block.png` | overlay | Logo du README et du cartouche |
+| `Logos/LOGO.svg` | overlay | Logo de l'en-tête du README, vectoriel (fait par `tools/make_logo_svg.py` à partir du SVG d'origine) |
+| `Logos/LOGO.png` | overlay | Le même logo en bitmap, pour la page HTML des résultats KiBot (définition `LOGO`) |
+| `Logos/LOGO_INGENIERIE_FRANCE_title_block.png` | overlay | Image du logo intégrée au cartouche |
 | `kibot_launch.sh` | KDT | Lancer KiBot en local (Docker) |
 | `CONTRIBUTING.md` | overlay | Règles de travail : issues, labels, jalons, preuves, branches, consignes pour un assistant IA |
 | `.github/ISSUE_TEMPLATE/` | overlay | Six formulaires d'issues et la page de choix |
@@ -494,7 +496,7 @@ Dans `kibot_yaml/kibot_main.yaml`, section `definitions:` :
 | `BOARD_NAME` | `--board` | |
 | `COMPANY` | `--company` | |
 | `DESIGNER` | `--designer` | |
-| `LOGO` | `Logos/LOGO.png` | |
+| `LOGO` | `Logos/LOGO.png` | Logo de la page HTML des résultats (le README, lui, prend `Logos/LOGO.svg`) |
 | `GIT_URL` | `https://github.com/<--repo>` | |
 | `MPN_FIELD` | `Manufacturer_Part_Number` | Noms des champs des symboles (style SamacSys). Sans eux, les colonnes MPN de la BOM restent vides. |
 | `MAN_FIELD` | `Manufacturer_Name` | |
@@ -543,7 +545,7 @@ git config --local include.path ../.gitconfig
 
 `kibot_resources/templates/readme.txt` donne au README de chaque projet ces sections, dans cet ordre :
 
-1. En-tête centré : logo, titre `${PROJECT_NAME} – ${BOARD_NAME}`, phrase (`--tagline`), nom de la
+1. En-tête centré : logo (`Logos/LOGO.svg`), titre `${PROJECT_NAME} – ${BOARD_NAME}`, phrase (`--tagline`), nom de la
    société (`--company`) lié à son site (`--website`), badges CI / licence / KiCad 10 / statut,
    rendus 3D en biais (dessus et dessous), animation 3D (en commentaire tant qu'elle n'existe pas).
 2. **OVERVIEW** : ce que fait la carte, où elle se place dans le système.
@@ -1084,7 +1086,7 @@ Il ne se dessine pas : chaque champ est une variable, remplie par la feuille, pa
 
 | N° | Champ | Ce qu'il affiche | D'où vient la valeur |
 |---|---|---|---|
-| 1 | Logo | Le logo maison | Image du gabarit `.kicad_wks`. Jamais de logo posé sur la feuille elle-même |
+| 1 | Logo | Le logo maison | Image du gabarit `.kicad_wks`, forcément en bitmap (un cadre KiCad n'accepte pas de SVG). Jamais de logo posé sur la feuille elle-même |
 | 2 | Comments | Les références de la feuille : fiches techniques, notes d'application, section du README | `${COMMENT1}` à `${COMMENT4}`, à remplir dans *Fichier → Mise en page* de chaque feuille |
 | 3 | Company | La société | `${COMPANY}` : option `--company`, définition `COMPANY` de `kibot_main.yaml` |
 | 4 | Board Name | Le nom de la carte | `${BOARD_NAME}` : option `--board` |
@@ -1470,9 +1472,11 @@ kicad-kibot-skill/
 ├─ install.ps1                     installation Windows
 ├─ install.sh                      installation Linux / macOS / Git Bash
 ├─ docs/images/                    images de ce README (feuilles et PCB annotés, projet neuf)
+├─ logo/                           SVG d'origine du logo (fond sombre, traits foncés, traits blancs)
 ├─ tools/
 │  ├─ make_skeleton.py             refait assets/skeleton/ à partir d'un projet vide
-│  └─ make_doc_images.py           refait les images annotées de docs/images/
+│  ├─ make_doc_images.py           refait les images annotées de docs/images/
+│  └─ make_logo_svg.py             refait Logos/LOGO.svg à partir du SVG d'origine du logo
 └─ skills/kicad-kibot/             ce qui est installé dans ~/.claude/skills/kicad-kibot
    ├─ SKILL.md                     description, 10 règles d'or, quoi lire selon la demande
    ├─ references/
@@ -1562,6 +1566,20 @@ python -I tools/make_doc_images.py --ref <dossier du projet terminé> --demo /tm
   et vérifier que chaque pastille est encore sur son élément.
 - Le rendu du PCB est calé sur les quatre trous de fixation : le script les cherche dans l'image,
   donc le placement reste juste si la taille du rendu change.
+
+### Changer le logo
+
+Les SVG d'origine sont dans `logo/` : `logo_ingenierie_france.svg` (fond sombre carré),
+`_fond_clair` (traits foncés, fond transparent) et `_transparent` (traits blancs, fond transparent).
+
+| Fichier des projets | Format | Comment le refaire |
+|---|---|---|
+| `Logos/LOGO.svg` (en-tête du README) | SVG | `python -I tools/make_logo_svg.py` : traits blancs de `_transparent` sur un disque noir découpé comme un autocollant |
+| `Logos/LOGO.png` (page HTML des résultats KiBot) | PNG | Exporter `LOGO.svg` en PNG (877 px de côté). KiBot ne documente que le PNG pour ce logo |
+| Logo du cartouche | bitmap intégré au `.kicad_wks` | Dans l'éditeur de cadres de KiCad. Un cadre n'accepte pas de SVG |
+
+Un nouveau logo change de forme : reprendre alors les cotes en tête de `make_logo_svg.py` (centre
+de l'anneau, marge du contour, cadrage).
 
 ### Monter de version le template KDT
 
