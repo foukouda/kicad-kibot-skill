@@ -1,6 +1,6 @@
 # Style du PCB
 
-Référence : la face inférieure d'OPEN_PHASE (`docs/images/ref-pcb-bottom.jpg` du dépôt du skill),
+Référence : la face inférieure d'OPEN_PHASE (`docs/images/anat-pcb-dessous.jpg` du dépôt du skill, légendé dans son README),
 reprise sur OPEN_WEIGHT le 2026-10-24 (pastilles de TP, cellules de brochage J1, étiquettes
 E+/E-/S+/S- sur les M12, titres CELL 1 / CELL 2, encadré de câblage). Toute écriture dans le
 `.kicad_pcb` suit [modifications-sures.md](modifications-sures.md) : avant/après, « valide », preuve.

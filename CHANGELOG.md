@@ -24,3 +24,8 @@
 -   Project overlay: KiCad 10 CI, KiBot definitions, README template, title block with logo,
     issue forms, PR template, CONTRIBUTING, JLCPCB and PCBWay design rules, CERN-OHL-P v2
 -   Install scripts for Windows and Linux/macOS
+-   README: annotated pictures of every element of the house style, each with a numbered legend:
+    functional sheet, repeated channels, note panels, title block, the five documentation pages,
+    both board faces, close-ups (version table, J4 labels, TP pills and medallions, connector
+    frame, channel names), schematic and net palettes, the ten pages of a fresh project
+-   `tools/make_doc_images.py`: rebuilds those pictures from OPEN_PHASE and a fresh project

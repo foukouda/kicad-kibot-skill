@@ -1,97 +1,1583 @@
 <h1 align="center">kicad-kibot-skill</h1>
 
 <p align="center">
-  Skill Claude Code pour les projets <b>KiCad 10 + KiBot</b> d'OPEN THRUST LAB :<br>
-  démarrer un projet en une commande, garder le même style de schéma et de PCB d'un projet à l'autre,<br>
-  et modifier les fichiers KiCad sans casser le travail en cours.
+  Skill Claude Code pour les projets <b>KiCad 10 + KiBot</b> d'OPEN THRUST LAB.<br>
+  Il démarre un projet en une commande, garde le même style de schéma et de PCB d'un projet à l'autre,<br>
+  et modifie les fichiers KiCad sans casser le travail en cours.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/Licence-MIT-blue"></a>
+  <img alt="KiCad 10" src="https://img.shields.io/badge/KiCad-10-brightgreen">
+  <img alt="KiBot v2_dk10" src="https://img.shields.io/badge/KiBot-v2__dk10-orange">
+  <img alt="Skill Claude Code" src="https://img.shields.io/badge/Claude%20Code-skill-8A2BE2">
 </p>
 
 <p align="center">
   <img alt="Feuille de référence OPEN_PHASE" src="docs/images/ref-function-sheet.png" width="49%">
   <img alt="Feuille générée par le skill" src="docs/images/demo-scaffold.png" width="49%">
-  <br><sub>À gauche : une feuille d'OPEN_PHASE. À droite : la même mise en page générée par <code>sch_style.py scaffold</code> sur un projet neuf.</sub>
+  <br><sub>À gauche : une feuille d'OPEN_PHASE. À droite : la même mise en page posée par <code>sch_style.py scaffold</code> sur un projet neuf.</sub>
 </p>
 
 ***
 
-## Ce que contient le skill
+## Sommaire
 
-Toutes les règles mises en place sur [OPEN_WEIGHT](https://github.com/foukouda/OPEN_WEIGHT) et
-[OPEN_PHASE](https://github.com/foukouda/OPEN_PHASE) entre septembre et novembre 2026 :
+- [À quoi sert ce skill](#à-quoi-sert-ce-skill)
+- [Prérequis](#prérequis)
+- [Installer](#installer)
+- [Utiliser avec Claude](#utiliser-avec-claude)
+- [Les 10 règles d'or](#les-10-règles-dor)
+- [Démarrer un nouveau projet](#démarrer-un-nouveau-projet)
+- [Mettre un projet existant au standard](#mettre-un-projet-existant-au-standard)
+- [Ce que le skill ajoute à chaque projet](#ce-que-le-skill-ajoute-à-chaque-projet)
+- [La CI KiBot](#la-ci-kibot)
+- [Le process GitHub](#le-process-github)
+- [Les scripts](#les-scripts)
+- [Le style du schéma](#le-style-du-schéma)
+- [Le style du PCB](#le-style-du-pcb)
+- [Modifier un projet sans casser le travail](#modifier-un-projet-sans-casser-le-travail)
+- [Vérifier et montrer](#vérifier-et-montrer)
+- [Structure du dépôt](#structure-du-dépôt)
+- [Faire évoluer le skill](#faire-évoluer-le-skill)
+- [Dépannage](#dépannage)
+- [Projets de référence](#projets-de-référence)
+- [Licence](#licence)
 
-| Fiche | Contenu |
+***
+
+## À quoi sert ce skill
+
+Un **skill** Claude Code est un dossier qui contient un `SKILL.md`, des fiches de référence, des
+scripts et des fichiers modèles. Dans chaque session, Claude lit la description du skill. Quand une
+demande y correspond (un projet KiCad, KiBot, un schéma, un PCB, le dépôt GitHub d'une carte), il
+charge le skill, puis ne lit que la fiche utile à la demande.
+
+Ce skill rassemble les règles mises au point sur [OPEN_WEIGHT](https://github.com/foukouda/OPEN_WEIGHT)
+et [OPEN_PHASE](https://github.com/foukouda/OPEN_PHASE) entre septembre et novembre 2026. Il permet de :
+
+| Faire | Comment |
 |---|---|
-| [`SKILL.md`](skills/kicad-kibot/SKILL.md) | Les 10 règles d'or, quoi lire selon la demande, les scripts |
-| [`projet-kibot.md`](skills/kicad-kibot/references/projet-kibot.md) | Template KDT épinglé, ce que le standard change, `lib/` autonome, nommage des feuilles, CI KiCad 10 et variantes, gabarit du README |
-| [`schema-style.md`](skills/kicad-kibot/references/schema-style.md) | A3, bandeaux rouges, panneaux DESCRIPTION / DESIGN NOTE / LAYOUT NOTE / CALCULS & BUDGET / TEST POINTS, palette exacte, pages de garde, Block Diagram, Project Architecture, Power - Sequencing |
-| [`pcb-style.md`](skills/kicad-kibot/references/pcb-style.md) | Couleurs de carte et de nets, polices Airborne / Arial Black en réserve, cartouches de connecteurs, étiquettes de broches et de TP, tableau de versions, logos, plans de cuivre |
-| [`modifications-sures.md`](skills/kicad-kibot/references/modifications-sures.md) | Ce qui est permis, avant/après + « valide », copie scratch, recollage par uuid, preuves, pièges KiCad 10 et Windows |
-| [`verification.md`](skills/kicad-kibot/references/verification.md) | ERC/DRC avant → après, netlist, aperçu PDF/PNG, rendus 3D, animation |
-| [`github-process.md`](skills/kicad-kibot/references/github-process.md) | Issues, labels, jalons, PR empilées, « push sur github » = `dev` puis `main` |
+| **Démarrer un projet** | `new_project.py` crée un projet complet : dix feuilles A3 déjà au style maison, une carte vide, la configuration KiBot, la CI GitHub KiCad 10, le process d'issues, les règles du fabricant et la licence. Un projet existant peut aussi être mis au standard. |
+| **Garder le même style** | Les fiches donnent les cotes, couleurs et polices exactes du schéma et du PCB. `sch_style.py` contrôle une feuille et pose les panneaux de notes. |
+| **Modifier sans casser** | Une méthode pas à pas pour écrire dans un `.kicad_sch` ou un `.kicad_pcb` : copie de travail, avant/après en image, validation de l'utilisateur, recollage des seuls blocs modifiés. |
+| **Prouver chaque changement** | `kicad_check.py` compare l'ERC et le DRC avant et après. La netlist, les tracés par couche et les aperçus PDF/PNG complètent la preuve. |
+| **Tenir le dépôt GitHub** | Formulaires d'issues, labels, jalons, modèle de PR, branches `dev` / `main`, routine de push, README généré par la CI. |
 
-Et les fichiers repris tels quels dans chaque nouveau projet (`assets/overlay/`) : CI GitHub
-KiCad 10, définitions KiBot, gabarit du README, cartouche avec le logo, formulaires d'issues,
-modèle de PR, `CONTRIBUTING.md`, `.gitignore`, règles JLCPCB 4 couches et PCBWay 6 couches,
-licence CERN-OHL-P v2.
+Ce que le skill ne fait **pas** :
 
-## Scripts
+- Il ne dessine pas le circuit à votre place. Il donne la mise en page, les règles et les contrôles.
+- Il ne touche pas au routage ni au placement du PCB sans demande explicite.
+- Il ne crée pas de dépôt GitHub, ne pousse rien et ne pose aucun tag sans qu'on le lui demande.
 
-| Script | Rôle |
-|---|---|
-| `new_project.py` | Nouveau projet : squelette maison (dix feuilles A3 au style OPEN_PHASE, carte vide, H1-H4), ressources KDT épinglées (`82d3b1f`), CI en `DRAFT` tant que le PCB n'a pas de contour, fichiers maison, git `main` + `dev`. `--existing` pour un projet déjà commencé |
-| `sch_style.py` | `audit` (OPEN_PHASE et OPEN_WEIGHT sortent OK), `scaffold`, `band`, `tab`, `palette` |
-| `sch_preview.py` | Schéma → PDF → PNG sur une copie, positions des mots pour les chevauchements |
-| `kicad_check.py` | ERC + DRC avec parité, comptés par type, comparaison avant → après |
-| `tools/make_skeleton.py` (dépôt seulement) | Refait `assets/skeleton/` à partir d'un projet vide au style maison |
+***
+
+## Prérequis
+
+| Outil | Version | Sert à | Obligatoire |
+|---|---|---|---|
+| [Claude Code](https://claude.com/claude-code) | récente | charger le skill | pour l'usage avec Claude (les scripts marchent aussi seuls) |
+| git | récente | cloner le template KDT, créer le dépôt local | oui |
+| Python | **3.10 ou plus** | tous les scripts | oui |
+| KiCad | **10.0** | `kicad-cli` (ERC, DRC, export PDF, netlist, rendus 3D) et le module Python `pcbnew` pour les écritures dans le PCB | oui |
+| Accès à github.com | — | `new_project.py` clone le template KDT à chaque création | pour créer un projet |
+| [PyMuPDF](https://pymupdf.readthedocs.io/) | — | `sch_preview.py` (PDF → PNG) : `pip install pymupdf` | pour les aperçus |
+| [GitHub CLI](https://cli.github.com/) `gh` | — | créer le dépôt, `github_setup.py`, ouvrir les PR | pour le process GitHub |
+| Docker | — | lancer KiBot en local avec `kibot_launch.sh` | non |
+| [uv](https://docs.astral.sh/uv/) (`uvx`) | — | le serveur MCP `kicad-mcp-pro` déclaré dans `.mcp.json` | non |
+| PyYAML | — | valider les formulaires d'issues après une modification | non |
+| ffmpeg | — | l'animation 3D du README | non |
+| Polices Airborne et Arial Black | — | créer ou modifier les textes en réserve du PCB (la CI n'en a pas besoin, voir [Le style du PCB](#les-polices)) | pour la sérigraphie maison |
+
+**Où les scripts trouvent `kicad-cli`**, dans cet ordre : la variable `KICAD_CLI`, le `PATH`,
+`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`, `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`,
+`/usr/bin/kicad-cli`. Si aucun n'existe, le script s'arrête avec `kicad-cli not found: set KICAD_CLI`.
+
+**Python de KiCad** (pour `pcbnew`) sous Windows : `C:\Program Files\KiCad\10.0\bin\python.exe`.
+
+***
 
 ## Installer
 
-Il faut **git**, **Python 3.10+** (avec PyMuPDF pour les aperçus : `pip install pymupdf`) et
-**KiCad 10**.
-
 **Windows (PowerShell)**
+
 ```powershell
 git clone https://github.com/foukouda/kicad-kibot-skill.git $HOME\kicad-kibot-skill
 & $HOME\kicad-kibot-skill\install.ps1
 ```
 
 **Linux / macOS / Git Bash**
+
 ```bash
 git clone https://github.com/foukouda/kicad-kibot-skill.git ~/kicad-kibot-skill
 ~/kicad-kibot-skill/install.sh
 ```
 
-Le script copie `skills/kicad-kibot` dans `~/.claude/skills/kicad-kibot` : le skill est alors
-disponible dans toutes les sessions Claude Code. Pour le mettre à jour : `git pull` puis relancer
-le script. Pour l'installer dans un seul projet : `install.ps1 -Project <dossier>` /
-`install.sh --project <dossier>` (copie dans `<dossier>/.claude/skills/`).
+Ce que fait le script d'installation :
 
-## Utiliser
+1. Il supprime `~/.claude/skills/kicad-kibot` s'il existe déjà.
+2. Il copie `skills/kicad-kibot` du dépôt à cette place.
+3. Il affiche le dossier d'installation et la commande d'aide de `new_project.py`.
 
-Claude charge le skill tout seul dès qu'on parle d'un projet KiCad ou KiBot. Exemples :
+Le skill est alors disponible dans toutes les sessions Claude Code ouvertes ensuite.
+
+> [!WARNING]
+> L'installation **remplace** le dossier installé. Une modification faite directement dans
+> `~/.claude/skills/kicad-kibot` est perdue à la prochaine installation : modifier le dépôt, puis
+> relancer le script.
+
+| Action | Windows | Linux / macOS |
+|---|---|---|
+| Installer pour toutes les sessions | `install.ps1` | `install.sh` |
+| Installer pour un seul projet | `install.ps1 -Project <dossier>` | `install.sh --project <dossier>` |
+| Mettre à jour | `git -C $HOME\kicad-kibot-skill pull` puis `install.ps1` | `git -C ~/kicad-kibot-skill pull` puis `install.sh` |
+| Désinstaller | supprimer `%USERPROFILE%\.claude\skills\kicad-kibot` | `rm -rf ~/.claude/skills/kicad-kibot` |
+
+L'option « un seul projet » copie le skill dans `<dossier>/.claude/skills/kicad-kibot` : il n'est
+chargé que dans les sessions ouvertes dans ce dossier.
+
+**Vérifier l'installation** : le fichier `~/.claude/skills/kicad-kibot/SKILL.md` existe. Dans une
+nouvelle session Claude Code, le skill `kicad-kibot` est listé parmi les skills disponibles et peut
+aussi être appelé directement avec `/kicad-kibot`.
+
+***
+
+## Utiliser avec Claude
+
+Claude charge le skill tout seul dès qu'on parle d'un projet KiCad ou KiBot. Exemples de demandes :
 
 - « Crée un nouveau projet OPEN_TEMP, carte THERMOTRACKER, règles JLCPCB. »
 - « Mets ce projet KiCad au standard KiBot. »
 - « Refais la feuille Power Supply au style OPEN_PHASE, montre-moi avant de valider. »
 - « Nomme les test points sur la face du dessous. »
+- « Ajoute le tableau de versions sur la sérigraphie du dessus. »
 - « Vérifie l'ERC/DRC et prépare la PR. »
+- « Crée le dépôt GitHub, les labels et les jalons. »
+- « Push sur github. »
 
-Ou directement :
+Selon la demande, Claude lit une fiche précise :
 
-```bash
-python -I ~/.claude/skills/kicad-kibot/scripts/new_project.py ./OPEN_TEMP \
-    --name OPEN_TEMP --board THERMOTRACKER --repo foukouda/OPEN_TEMP --tagline "Temperature sensing board"
-python -I ~/.claude/skills/kicad-kibot/scripts/sch_style.py audit ./OPEN_TEMP/*.kicad_sch
+| Demande | Fiche lue | Script utilisé |
+|---|---|---|
+| Nouveau projet, ou projet existant à mettre au standard | [`projet-kibot.md`](skills/kicad-kibot/references/projet-kibot.md) | `new_project.py` |
+| Créer, remplir ou restyler une feuille de schéma | [`schema-style.md`](skills/kicad-kibot/references/schema-style.md) | `sch_style.py`, `sch_preview.py` |
+| Sérigraphie, couleurs, plans, tableau, logos du PCB | [`pcb-style.md`](skills/kicad-kibot/references/pcb-style.md), puis [`modifications-sures.md`](skills/kicad-kibot/references/modifications-sures.md) | — |
+| Toute écriture dans un `.kicad_sch` ou un `.kicad_pcb` | [`modifications-sures.md`](skills/kicad-kibot/references/modifications-sures.md) | `kicad_check.py` |
+| Vérifier, montrer un avant/après, rendre en 3D | [`verification.md`](skills/kicad-kibot/references/verification.md) | `kicad_check.py`, `sch_preview.py` |
+| Issues, PR, branches, push | [`github-process.md`](skills/kicad-kibot/references/github-process.md) | `.github/github_setup.py` du projet |
+
+**Comment Claude travaille avec le skill :**
+
+1. Il part de la branche `dev` à jour. Il lit `CONTRIBUTING.md` et l'issue #1 du projet s'ils existent.
+2. Pour une demande visuelle (feuille, sérigraphie, plan de cuivre), il travaille sur une **copie**,
+   rend l'avant et l'après au même cadrage et vous les montre.
+3. Il **attend votre validation** avant d'écrire dans les fichiers du projet. Les mots qui
+   valident : « valide », « parfait », « c'est bon », « push ». Avec « annule » ou un refus, il
+   n'écrit rien et ne repropose pas la même chose.
+4. Il écrit, puis prouve que rien d'autre n'a changé (ERC/DRC, diff, tracés par couche).
+5. Il ne commite que si vous le demandez : un commit par changement cohérent, message à
+   l'impératif en anglais, issue citée `(#N)`, une ligne dans `CHANGELOG.md`.
+6. Il dit ce qui n'a pas été fait ou pas pu être prouvé. Sans carte reçue, il ne dit pas « ça marche ».
+
+***
+
+## Les 10 règles d'or
+
+Ce sont les règles du [`SKILL.md`](skills/kicad-kibot/SKILL.md). Elles s'appliquent à chaque demande.
+
+1. **Ne jamais toucher au routage ni au placement** du PCB sans demande explicite. Par défaut,
+   seuls les noms changent : nets, références, textes de sérigraphie. Un défaut vu en chemin
+   devient une proposition ou une issue, pas une correction silencieuse.
+2. **Avant / après en image, puis attendre le « valide »** avant d'écrire un fichier KiCad du
+   projet. Travailler sur une copie, garder une sauvegarde de l'original : il contient souvent du
+   travail non commité.
+3. **Prouver chaque changement** : `kicad_check.py` avant/après sans aucun nouveau défaut, diff
+   limité aux blocs visés, tracés des autres couches identiques.
+4. **KiCad est souvent ouvert** : vérifier les fichiers `~*.lck`, le processus et les fenêtres, et
+   relire les dates des fichiers juste avant d'écrire. L'utilisateur continue d'éditer pendant ce temps.
+5. **Les fichiers KiCad sont en CRLF** : les modifier en Python, en octets, en gardant la fin de
+   ligne d'origine, jamais avec `sed`. Recoller les blocs par uuid dans le texte d'origine plutôt
+   que de faire confiance à un `SaveBoard` complet.
+6. **Le README.md d'un projet est généré** par KiBot depuis `kibot_resources/templates/readme.txt` :
+   modifier le gabarit. Chaque chiffre de la doc est vérifié dans la netlist, avec son niveau de preuve.
+7. **Les notes du schéma sont en français** et disent *pourquoi* : en relisant la feuille, on doit
+   comprendre chaque choix.
+8. **« push sur github » = `dev` puis `main`** en avance rapide. Jamais de force push, jamais de tag
+   sans demande (un tag `X.Y.Z` déclenche une release). `git pull` après chaque passage de la CI.
+9. **Pas de texte nu** : sur le PCB comme sur le schéma, chaque inscription a une forme dessinée
+   (bandeau, pastille, texte en réserve), pas un texte posé à côté.
+10. **Ne pas reproposer ce qui a été refusé** : le via stitching GND a été refusé deux fois sur
+    OPEN_PHASE. Sans demande précise (où, quelle densité), il n'est pas proposé.
+
+***
+
+## Démarrer un nouveau projet
+
+### La commande
+
+**PowerShell**
+
+```powershell
+python -I "$HOME\.claude\skills\kicad-kibot\scripts\new_project.py" C:\Users\<moi>\Desktop\OPEN-TEMP `
+    --name OPEN_TEMP --board AD7124-8 --repo foukouda/OPEN_TEMP `
+    --tagline "Temperature sensing board" --fab jlcpcb-4l `
+    --main-sheet "AD7124-8 - ADC" --frontend-sheet "NTC - Thermistors"
 ```
 
-## Références visuelles
+**Bash**
+
+```bash
+python3 -I ~/.claude/skills/kicad-kibot/scripts/new_project.py ~/OPEN-TEMP \
+    --name OPEN_TEMP --board AD7124-8 --repo foukouda/OPEN_TEMP \
+    --tagline "Temperature sensing board" --fab jlcpcb-4l \
+    --main-sheet "AD7124-8 - ADC" --frontend-sheet "NTC - Thermistors"
+```
+
+Le dossier de destination doit être **vide ou inexistant**. `-I` lance Python en mode isolé : un
+fichier du dossier courant ne peut pas remplacer un module de la bibliothèque standard.
+
+### Les options
+
+| Option | Défaut | Rôle |
+|---|---|---|
+| `DEST` | — | Dossier du projet. Vide ou inexistant, sauf avec `--existing`. |
+| `--name` | **obligatoire** | Nom du projet, `OPEN_<FONCTION>` en majuscules (`OPEN_PHASE`, `OPEN_WEIGHT`). Lettres, chiffres, `_` et `-` seulement. Il nomme les fichiers `.kicad_*`, la bibliothèque du projet et la variable `PROJECT_NAME`. |
+| `--board` | **obligatoire** | Nom de la carte imprimé dans les cartouches (`BOARD_NAME`) : `PHASETRACKER` sur OPEN_PHASE, `AD7190` sur OPEN_WEIGHT. |
+| `--repo` | **obligatoire** | Dépôt GitHub `propriétaire/nom`. Il sert pour `GIT_URL`, les badges et liens du README, `CONTRIBUTING.md` et les formulaires d'issues. Le dépôt n'est pas créé. |
+| `--tagline` | `Open-hardware board` | Phrase sous le titre du README et sur la page de garde. |
+| `--main-sheet` | `Main - Function` | Page 4, sous la forme `<circuit principal> - <fonction>`, par exemple `AD7124-8 - ADC`. |
+| `--frontend-sheet` | `Front-End - Inputs` | Page 5, par exemple `NTC - Thermistors`. |
+| `--company` | `OPEN THRUST LAB` | Société imprimée dans les cartouches et le README. |
+| `--designer` | `SIEBERT DIMITRY` | Concepteur imprimé dans le cartouche. |
+| `--author` | `Dimitry Siebert` | Ligne de copyright de la section LICENSE du README. |
+| `--fab` | `jlcpcb-4l` | Règles du fabricant. Choix possibles : les fichiers de `assets/dru/` (`jlcpcb-4l`, `pcbway-6l-2oz`). |
+| `--kdt-ref` | `82d3b1f` | Commit du template KDT à utiliser. Ne le changer qu'après une CI complète sur un projet de test. |
+| `--existing` | — | Mettre au standard un projet déjà commencé (voir [plus bas](#mettre-un-projet-existant-au-standard)). |
+| `--force` | — | Remplacer les fichiers qui existaient avant le lancement. Sans lui, ils sont gardés et listés à la fin. |
+| `--no-git` | — | Ne pas créer le dépôt git local. |
+
+Les noms de feuilles n'acceptent que les lettres, chiffres, espaces et `. , + - _`. Le nom de la
+feuille hiérarchique en découle : `AD7124-8 - ADC` donne `AD7124-8_ADC`.
+
+### Ce que fait le script, dans l'ordre
+
+1. **Il récupère le template KDT** : il clone [KDT_Hierarchical_KiBot](https://github.com/nguyen-v/KDT_Hierarchical_KiBot)
+   dans un dossier temporaire, se place sur le commit `--kdt-ref`, puis copie `kibot_yaml/`,
+   `kibot_resources/` (scripts, polices, thèmes de couleur, gabarits), `Templates/` et `kibot_launch.sh`.
+2. **Il copie le squelette maison** (`assets/skeleton/`) : dix feuilles A3 déjà au style
+   OPEN_PHASE, une carte vide, `lib/` avec le trou de fixation M3. Il renomme les fichiers
+   `SKELETON.*` en `<NOM>.*` et remplit les textes (tableau des remplacements plus bas).
+3. **Il pose les fichiers maison** (`assets/overlay/`) par-dessus les copies KDT : CI KiCad 10,
+   définitions KiBot, gabarit du README, cartouche avec le logo, formulaires d'issues, modèle de
+   PR, `CONTRIBUTING.md`, `.gitignore`, filtres git, `.mcp.json`.
+4. **Il ajoute** les règles du fabricant (`<NOM>.kicad_dru`), la licence CERN-OHL-P v2 (`LICENSE`),
+   un `CHANGELOG.md` au format Keep a Changelog, `sym-lib-table` et `fp-lib-table`.
+5. **Il démarre la CI en `DRAFT`** : une carte sans contour ferait échouer les sorties PCB de
+   `PRELIMINARY`. Les rendus 3D du gabarit du README sont mis en commentaire, puisque `DRAFT` n'en
+   produit pas, et la mention « current CI setting » du tableau des variantes passe sur `DRAFT`.
+6. **Il écrit les variables de texte** dans `<NOM>.kicad_pro` : `PROJECT_NAME`, `BOARD_NAME`,
+   `COMPANY`, `DESIGNER`, `GIT_URL`, `RELEASE_DATE` et `RELEASE_DATE_NUM` (date du jour, pour que
+   la page de garde soit juste en local ; la CI les réécrit à chaque passage).
+7. **Il vérifie** qu'il ne reste aucun `__MOT__` dans les fichiers `.kicad_*`. Sinon il s'arrête
+   avec `placeholders left in [...]`.
+8. **Il crée le dépôt git local** (sauf `--no-git`) : `git init` sur `main`, un premier commit
+   « Start <NOM> from the kicad-kibot skill », puis la branche `dev`, sur laquelle il se place.
+   **Rien n'est poussé.**
+
+Le `README.md` du projet n'existe pas encore à ce stade : la CI le génère à son premier passage.
+
+### Les dix pages du schéma
+
+| Page | Fichier | Contenu de départ |
+|---|---|---|
+| 1 | `<NOM>.kicad_sch` (feuille racine) | Page de garde : index des pages, bandeaux `TOP VIEW` / `BOTTOM VIEW` au-dessus des rendus 3D KiBot, bandeau `NOTES`, bandeau `DESIGN CONSIDERATIONS` et ses cartes |
+| 2 | `Block Diagram.kicad_sch` | Schéma bloc préliminaire : entrées, front-end (× N), circuit principal IC1, MCU hôte, alimentation, `SPÉCIFICATIONS CIBLES` |
+| 3 | `Project Architecture.kicad_sch` | Une colonne par catégorie, les feuilles hiérarchiques des pages 4 à 8, `LEGEND` et `DOCUMENT INDEX` |
+| 4 | `<--main-sheet>.kicad_sch` | Feuille fonctionnelle du circuit principal |
+| 5 | `<--frontend-sheet>.kicad_sch` | Voies d'entrée, conditionnement du signal et filtres |
+| 6 | `Power Supply - Analog Rails.kicad_sch` | Alimentation de la carte, rails analogiques et numériques |
+| 7 | `Connectors.kicad_sch` | Connecteurs d'entrée et connecteur hôte |
+| 8 | `Holes - Fiducials.kicad_sch` | Trous de fixation H1 à H4 (M3, `MountingHole_3.2mm_M3_Pad_Via`) |
+| 9 | `Power - Sequencing.kicad_sch` | Ordre de montée des rails, chronologie du démarrage, séquence côté hôte |
+| 10 | `Revision History.kicad_sch` | Section `[Unreleased]` du `CHANGELOG.md`, imprimée par la CI |
+
+Les pages 2, 3, 9 et 10 sont des feuilles de la racine ; les pages 4 à 8 sont des sous-feuilles
+de Project Architecture. Les feuilles fonctionnelles (pages 4 à 8) ont déjà leur colonne de notes
+(DESCRIPTION, DESIGN NOTE, LAYOUT NOTE, CALCULS & BUDGET) et leur panneau TEST POINTS, avec des
+textes « À remplir ». `sch_style.py audit` sort OK sur les dix feuilles.
 
 <p align="center">
-  <img alt="Page de garde" src="docs/images/ref-cover.png" width="49%">
-  <img alt="Project Architecture" src="docs/images/ref-architecture.png" width="49%">
-  <img alt="Voies répétées" src="docs/images/ref-channels.png" width="49%">
-  <img alt="Sérigraphie du dessous" src="docs/images/ref-pcb-bottom.jpg" width="40%">
+  <img alt="Les dix pages d'un projet neuf" src="docs/images/squelette-pages.png" width="100%">
+  <br><sub>Les dix pages d'un projet créé par <code>new_project.py</code> (projet de démonstration OPEN_DEMO, carte
+  DEMOBOARD), exportées juste après la création. Les zones « À DESSINER » attendent le circuit, les panneaux de
+  notes attendent leur texte. Sur la page de garde, les cadres <code>kibot_image_…</code> reçoivent les rendus 3D
+  quand la CI passe dans une variante qui les produit (<code>PRELIMINARY</code> et au-delà).</sub>
 </p>
+
+Chaque élément de ces pages est expliqué, image par image, dans [Le style du schéma](#le-style-du-schéma).
+
+### La carte vide
+
+- 4 couches de cuivre (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`), stackup JLCPCB 4 couches (FR4 7628, 1,6 mm).
+- Vernis blanc opaque personnalisé `#F4F4F0F5` et sérigraphie noire, comme OPEN_PHASE.
+- Les couches de documentation du template KDT : `TitlePage`, `F.DNP` / `B.DNP`, `DrillMap`,
+  `F.TestPoint` / `B.TestPoint`, `F.AssemblyText` / `B.AssemblyText`, `F.Dimensions` /
+  `B.Dimensions`, `F.TestPointList` / `B.TestPointList`.
+- Pas de contour et aucune empreinte : les trous H1 à H4 sont dans le schéma, à passer sur le PCB
+  avec **F8** (« Mettre à jour le PCB depuis le schéma »).
+
+### Les remplacements
+
+Les fichiers du squelette et de l'overlay contiennent des marqueurs que le script remplace :
+
+| Marqueur | Valeur |
+|---|---|
+| `__PROJECT__` | `--name` |
+| `__BOARD__` | `--board` |
+| `__REPO__` | `--repo` |
+| `__COMPANY__`, `__DESIGNER__`, `__AUTHOR__`, `__TAGLINE__` | les options du même nom |
+| `__YEAR__`, `__DATE__`, `__RELEASE_DATE__` | l'année, la date ISO (`2026-11-29`) et la date courte (`29-Nov-2026`) du jour |
+| `__MAIN_FILE__` / `__MAIN_NAME__` | nom de fichier et nom de feuille de la page 4 |
+| `__FE_FILE__` / `__FE_NAME__` | nom de fichier et nom de feuille de la page 5 |
+
+### Ce qui est normal juste après la création
+
+| Contrôle | Résultat attendu | Pourquoi |
+|---|---|---|
+| ERC | 1 erreur | `GND` n'a pas de `PWR_FLAG` tant que l'alimentation n'est pas dessinée |
+| DRC | `invalid_outline` | La carte n'a pas encore de contour |
+| DRC | 4 × `missing_footprint` | H1 à H4 ne sont pas encore passés sur le PCB (F8) |
+| `sch_style.py audit` | OK sur toutes les feuilles | Le squelette est déjà au style maison |
+
+### Les étapes suivantes
+
+Le script les affiche à la fin :
+
+```bash
+gh repo create foukouda/OPEN_TEMP --private --source "<dossier>" --push   # seulement si on le demande
+git push -u origin dev
+gh workflow run CI --ref dev          # les premiers push ne lancent pas la CI (filtre paths-ignore)
+python -I .github/github_setup.py --dry-run     # labels et jalons, une fois le dépôt créé
+python -I ~/.claude/skills/kicad-kibot/scripts/sch_style.py audit *.kicad_sch
+```
+
+Puis, au fil du projet :
+
+| Quand | Faire |
+|---|---|
+| Le PCB a un contour et des composants placés | Passer `kibot_variant` à `PRELIMINARY` dans `.github/workflows/ci.yaml` et décommenter les rendus 3D en tête de `kibot_resources/templates/readme.txt` |
+| ERC et DRC sont à 0 | Passer `kibot_variant` à `CHECKED` |
+| Une révision est prête | Remplir `[Unreleased]` dans `CHANGELOG.md`, fusionner `dev` dans `main`, poser un tag `X.Y.Z` (sans « v ») : la CI passe en `RELEASED` et publie la release |
+
+***
+
+## Mettre un projet existant au standard
+
+```bash
+python -I new_project.py <dossier du projet> --existing --name OPEN_TEMP --board AD7124-8 --repo foukouda/OPEN_TEMP
+```
+
+Le dossier doit contenir un `.kicad_pro`, sinon le script s'arrête.
+
+| Avec `--existing`, le script… | |
+|---|---|
+| ajoute les ressources KDT et les fichiers maison (CI, KiBot, gabarit du README, issues, `CONTRIBUTING.md`…) | oui |
+| ajoute `<projet>.kicad_dru`, `LICENSE`, `CHANGELOG.md`, `sym-lib-table`, `fp-lib-table` et une bibliothèque de symboles vide, **s'ils n'existent pas** | oui |
+| garde tous les fichiers déjà là et les liste à la fin | oui |
+| copie le squelette, touche aux `.kicad_sch`, `.kicad_pcb`, `.kicad_pro` | non |
+| écrit les variables de texte du `.kicad_pro` | non |
+| passe la CI en `DRAFT` | non : elle reste en `PRELIMINARY` |
+| crée un dépôt git | non |
+
+Si le projet KiCad ne s'appelle pas comme `--name`, le script l'indique : `PROJECT_NAME` prend
+`--name`, les règles et les bibliothèques prennent le nom du `.kicad_pro`.
+
+> [!CAUTION]
+> `--existing --force` remplace aussi les fichiers déjà présents : `sym-lib-table`,
+> `fp-lib-table`, la bibliothèque `lib/lib_sym/<projet>.kicad_sym` (par une bibliothèque **vide**)
+> et `<projet>.kicad_dru`. Commiter ou sauvegarder le projet avant, et relire la liste des
+> fichiers écrits.
+
+Le reste se fait à la main, en suivant [`modifications-sures.md`](skills/kicad-kibot/references/modifications-sures.md) :
+
+- Renommer les feuilles par fonction et les remettre dans l'ordre (page de garde, Block Diagram,
+  Project Architecture, feuilles fonctionnelles, Power - Sequencing, Revision History).
+- Passer toutes les feuilles en A3 et poser les panneaux avec `sch_style.py scaffold`.
+- Remplacer les labels locaux entre feuilles par des labels globaux, poser un `PWR_FLAG` par rail.
+- Rendre les bibliothèques autonomes (voir [plus bas](#bibliothèques-autonomes)).
+- Ajouter `Manufacturer_Name` et `Manufacturer_Part_Number` sur chaque composant monté.
+- Pour renommer un projet : renommer aussi `(project "<nom>"` dans chaque instance de chaque
+  `.kicad_sch`, sinon les références (R1, C2…) sont perdues.
+
+***
+
+## Ce que le skill ajoute à chaque projet
+
+### Les fichiers
+
+| Fichier | Origine | Rôle |
+|---|---|---|
+| `.github/workflows/ci.yaml` | overlay | CI KiBot KiCad 10 (détail dans [La CI KiBot](#la-ci-kibot)) |
+| `kibot_yaml/kibot_main.yaml` | overlay | Sorties KiBot et `definitions:` remplies (tableau ci-dessous) |
+| `kibot_yaml/kibot_globals.yaml` | overlay | Couleurs de vernis et de sérigraphie nommées (`white` / `black`) pour les notes de fabrication, filtres d'avertissements KiBot |
+| `kibot_yaml/kibot_pre_set_text_variables.yaml` | overlay | Variables de texte écrites par la CI, avec la marche à suivre pour ajouter une colonne de version à la page Revision History après un tag |
+| `kibot_yaml/` (autres fichiers) | KDT | Le reste de la configuration KiBot du template |
+| `kibot_resources/scripts/get_changelog.py` | overlay | Lit le `CHANGELOG.md` en UTF-8 et accepte `## [Unreleased]` sans date (sinon la page Revision History reste vide) |
+| `kibot_resources/templates/readme.txt` | overlay | Gabarit du README du projet |
+| `kibot_resources/` (autres dossiers) | KDT | Polices, thèmes de couleur, scripts et gabarits du template |
+| `Templates/KDT_Template_GIT.kicad_wks` | overlay | Cartouche avec le logo INGÉNIERIE FRANCE (pas de logo posé sur chaque feuille) |
+| `Templates/` (autres fichiers) | KDT | Autres cartouches du template |
+| `Logos/LOGO.png`, `Logos/LOGO_INGENIERIE_FRANCE_title_block.png` | overlay | Logo du README et du cartouche |
+| `kibot_launch.sh` | KDT | Lancer KiBot en local (Docker) |
+| `CONTRIBUTING.md` | overlay | Règles de travail : issues, labels, jalons, preuves, branches, consignes pour un assistant IA |
+| `.github/ISSUE_TEMPLATE/` | overlay | Six formulaires d'issues et la page de choix |
+| `.github/pull_request_template.md` | overlay | Modèle de PR avec le tableau ERC/DRC avant → après |
+| `.github/github_setup.py` | overlay | Crée les labels et les jalons |
+| `.gitignore` | overlay | Fichiers à ne pas suivre (détail ci-dessous) |
+| `.gitattributes`, `.gitconfig` | overlay | Fichiers STEP en binaire ; filtres qui retirent les dates des sorties générées |
+| `.mcp.json` | overlay | Serveur MCP `kicad-mcp-pro` lancé par `uvx`, avec `KICAD_CLI` |
+| `<NOM>.kicad_dru` | `assets/dru/` | Règles du fabricant choisi avec `--fab` |
+| `LICENSE` | `assets/` | CERN-OHL-P v2 pour la carte (le MIT du template ne couvre que la configuration KiBot, créditée dans le README) |
+| `CHANGELOG.md` | script | Keep a Changelog, section `[Unreleased]` avec Added / Changed / Fixed / Removed |
+| `sym-lib-table`, `fp-lib-table` | script | Pointent sur `${KIPRJMOD}/lib/...` |
+| `lib/`, `Computations/`, `Images/` | squelette | Bibliothèques du projet, dossiers de calculs et d'images |
+
+### Les définitions KiBot
+
+Dans `kibot_yaml/kibot_main.yaml`, section `definitions:` :
+
+| Définition | Valeur | Remarque |
+|---|---|---|
+| `PROJECT_NAME` | `--name` | |
+| `BOARD_NAME` | `--board` | |
+| `COMPANY` | `OPEN THRUST LAB` | |
+| `DESIGNER` | `SIEBERT DIMITRY` | |
+| `LOGO` | `Logos/LOGO.png` | |
+| `GIT_URL` | `https://github.com/<--repo>` | |
+| `MPN_FIELD` | `Manufacturer_Part_Number` | Noms des champs des symboles (style SamacSys). Sans eux, les colonnes MPN de la BOM restent vides. |
+| `MAN_FIELD` | `Manufacturer_Name` | |
+
+Les sorties vont dans `Reports/`, `Schematic/`, `Manufacturing/Assembly/`,
+`Manufacturing/Fabrication/` (dont `Gerbers/` et `Drill Tables/`), `Testing/Testpoints/`,
+`Images/`, `HTML/`, `KiRI/` et `3D/`.
+
+### Les filtres git (`.gitconfig`)
+
+Ils retirent les dates des sorties générées, pour que chaque passage de la CI ne crée pas un diff
+sur tous les fichiers :
+
+| Filtre | Ce qu'il neutralise |
+|---|---|
+| `bom_csv`, `bom_html` | la ligne « BoM Date » des BOM CSV et HTML |
+| `gerber` | `%TF.CreationDate` et la ligne « Created by KiCad » des Gerbers |
+| `gbrjob` | `CreationDate` du fichier `.gbrjob` |
+| `xml` | les balises `<date>` de la netlist XML |
+| `kicad_pcb_f` | la version exacte de pcbnew dans `(host pcbnew …)` |
+| `net_filter` | `(date "…")` des netlists |
+
+Ils sont **inactifs** tant qu'on n'a pas lancé, une fois par clone :
+
+```bash
+git config --local include.path ../.gitconfig
+```
+
+### Ce que le `.gitignore` écarte
+
+<details>
+<summary>Liste complète</summary>
+
+| Groupe | Motifs |
+|---|---|
+| Sauvegardes KiCad | `*-backups`, `#auto_saved_files#`, `_autosave-*`, `*.lck`, `*.bak`, `*.kicad_*-bak`, `fp-info-cache`, `*.ini` |
+| Fichiers temporaires de KiBot | `kibot_*.kicad_pcb`, `kibot_*.kicad_dru`, `kibot_*.kicad_prl`, `kibot_*.kicad_pro` |
+| Historique local et caches | `.history/`, `.spinrender/`, `.*.spinrender-src*`, `_archive/`, `3DxService.log`, `3DxWare/`, `~$*`, `*Zone.Identifier` |
+| Export STEP local sans nom | `/.step` (la CI produit `3D/*.step`) |
+| Sorties du plugin Fabrication Toolkit | `bom/`, `plots/`, `production/`, `fabrication-toolkit-options.json` |
+| Restes des téléchargements Component Search Engine | `lib/**/How_To_Use_Models.pdf`, `lib/**/*.epw`, `*.lib`, `*.mod`, `*.dcm`, `version.bin` |
+
+</details>
+
+### Le gabarit du README
+
+`kibot_resources/templates/readme.txt` donne au README de chaque projet ces sections, dans cet ordre :
+
+1. En-tête centré : logo, titre `${PROJECT_NAME} – ${BOARD_NAME}`, phrase (`--tagline`), lien
+   OPEN THRUST LAB, badges CI / licence / KiCad 10 / statut, rendus 3D en biais (dessus et
+   dessous), animation 3D (en commentaire tant qu'elle n'existe pas).
+2. **OVERVIEW** : ce que fait la carte, où elle se place dans le système.
+3. **STATUS** : tableau zone / état, comptes ERC/DRC.
+4. **SPECIFICATIONS** : électriques, budget de puissance, physiques (les dimensions viennent de KiBot).
+5. **SCHEMATIC ARCHITECTURE** : tableau feuille / description.
+6. **DESIGN REVIEW** : points trouvés, marqués **Fixed** une fois corrigés.
+7. **SIMULATION** : à ajouter quand des simulations existent.
+8. **STARTUP SEQUENCE** : étape, rail, source, temps à 90 %.
+9. **HOW TO USE** : prérequis, génération locale, tableau des variantes.
+10. **REPOSITORY CONTENT**, **DIRECTORY STRUCTURE**, **DEVELOPMENT WORKFLOW**, **CHANGELOG**, **LICENSE**.
+
+Règles d'écriture : en anglais, phrases courtes, chaque valeur vérifiée dans la netlist, ce qui est
+supposé écrit comme tel. Le README est **régénéré à chaque passage de la CI** : on modifie le
+gabarit, jamais `README.md`.
+
+### Bibliothèques autonomes
+
+Tout ce que la carte utilise est dans le dépôt, pour qu'un clone neuf s'ouvre complet :
+
+- `lib/lib_sym/<PROJET>.kicad_sym` (une seule bibliothèque de symboles), `lib/lib_fp/<PROJET>.pretty`,
+  `lib/3d_models/`.
+- `sym-lib-table` et `fp-lib-table` pointent sur `${KIPRJMOD}/lib/...`. Aucun chemin 3D absolu :
+  `${KIPRJMOD}/lib/3d_models/<fichier>.step`.
+- Composant SamacSys / Component Search Engine (`LIB_<pièce>.zip`) : extraire dans un dossier
+  temporaire, `kicad-cli sym upgrade` et `kicad-cli fp upgrade <in.pretty> -o <out.pretty>` (le
+  dossier de sortie ne doit pas exister), pointer le champ Footprint du symbole sur
+  `<PROJET>:<empreinte>` et le modèle 3D sur `${KIPRJMOD}/lib/3d_models/...`, puis ajouter le
+  symbole à la bibliothèque unique.
+- Une empreinte modifiée sur la carte est ré-enregistrée dans `lib/`, sinon le DRC signale
+  `lib_footprint_mismatch`.
+- Champs BOM sur chaque composant monté : `Manufacturer_Name`, `Manufacturer_Part_Number`.
+- KiBot lit la virgule comme séparateur de milliers : « 36,5k » et « 365k » se mélangent. Écrire
+  les valeurs avec un point.
+
+### Les règles des fabricants
+
+| Règle | `jlcpcb-4l` | `pcbway-6l-2oz` |
+|---|---|---|
+| Carte visée | JLCPCB 4 couches, 1 oz dehors / 0,5 oz dedans, FR-4 1,6 mm (JLC04161H-7628) | PCBWay 6 couches, 2 oz dehors / 1 oz dedans (règles d'OPEN_PHASE) |
+| Piste et isolement, couches externes | 0,1 mm | 0,2 mm |
+| Piste et isolement, couches internes | 0,09 mm | 0,2 mm |
+| Perçage | 0,15 à 6,3 mm | 0,15 à 6,3 mm |
+| Via (trou / diamètre) | 0,15 / 0,25 mm | 0,25 / 0,55 mm |
+| Cuivre ↔ bord de carte | 0,2 mm (0 pour les pastilles de H1 à H4) | 0,3 mm (pistes) |
+| Texte de sérigraphie | hauteur ≥ 1,0 mm, trait ≥ 0,15 mm | hauteur ≥ 0,8 mm, trait ≥ 0,15 mm |
+| Pastille ↔ sérigraphie | 0,15 mm | 0,15 mm |
+| Courtyards | TP et fiducials (`TP*`, `FID*`) peuvent chevaucher les autres courtyards | TP et fiducials (`TP*`, `FM*`) idem |
+
+Pour un autre fabricant : écrire un `.kicad_dru` avec ses minimums dans `assets/dru/`, en gardant
+le bloc « Silkscreen » et les exceptions de courtyard des TP et fiducials. Le fichier apparaît
+tout seul dans les choix de `--fab`.
+
+***
+
+## La CI KiBot
+
+Le fichier `.github/workflows/ci.yaml` lance KiBot dans l'action `INTI-CMNB/KiBot@v2_dk10`
+(KiCad 10). Les étapes pour KiCad 8 et 9 restent dans le fichier ; `kicad_version: 10` choisit
+celles qui tournent, et KiCad 9 et 10 utilisent le groupe de sorties `all_group_k9`.
+
+### Quand elle tourne
+
+- À chaque push sur `dev` ou `main`, sauf si le push ne touche que des fichiers `*.md`
+  (filtre `paths-ignore`).
+- À chaque tag `X.Y.Z` (chiffres seulement, sans « v »).
+- À la main : `gh workflow run CI --ref dev` (déclencheur `workflow_dispatch`).
+- Elle ne génère rien quand le message du dernier commit contient « Merge pull request » (sauf sur un tag).
+
+Le push qui crée le dépôt, et celui d'une branche identique à `main`, ne lancent pas la CI :
+lancer le premier passage à la main.
+
+### Les variantes
+
+La variante se choisit avec `kibot_variant` dans `ci.yaml`.
+
+| Variante | Quand | Ce que KiBot produit | ERC / DRC |
+|---|---|---|---|
+| `DRAFT` | Tant que le PCB n'a pas de contour (départ de `new_project.py`) | README, netlist, schéma PDF, BOM CSV et HTML | non lancés |
+| `PRELIMINARY` | Dès que le PCB a un contour (départ d'un projet `--existing`) | Tout : netlist, BOM (CSV, HTML, iBOM interactive), STEP, Gerbers, ODB++, perçages, tables, notes de fabrication et d'assemblage, rendus 3D, positions, PDF, README, KiRI | non lancés |
+| `CHECKED` | Dès que ERC et DRC sont à 0 | Tout | lancés et bloquants |
+| `RELEASED` | Automatique sur un tag `X.Y.Z` poussé sur `main` | Tout, plus la release GitHub | lancés et bloquants |
+
+### Ce qu'elle fait, dans l'ordre
+
+1. Récupère le dépôt avec tout l'historique.
+2. Sur un tag : récupère `main`, extrait les notes de version, transforme `[Unreleased]` du
+   `CHANGELOG.md` en version datée et pousse ce commit « Update CHANGELOG » sur `main`.
+3. Met en cache les modèles 3D.
+4. Calcule la révision : le tag sur un tag, sinon `<dernier tag>+ (Unreleased)`. Choisit le groupe
+   de sorties et les étapes à sauter selon la variante.
+5. Génère les notes (toutes les variantes sauf `DRAFT`), ou seulement le README (`DRAFT`).
+6. Génère les sorties.
+7. Annule les modifications que KiBot a faites aux `.kicad_pcb` et supprime ses fichiers temporaires.
+8. Commite les sorties : « Update Outputs » sur la branche (ou « Update Outputs (release) »
+   fusionné dans `main` sur un tag).
+9. Stocke les journaux en artefacts : `log_file` (`kibot_run.log`), `log_file_notes` ou `log_file_readme`.
+10. Sur un tag : publie la release avec `Schematic/*.pdf`, `Manufacturing/Assembly/*`,
+    `Manufacturing/Fabrication/*.pdf|*.zip|*.txt`, `3D/*.step` et `Testing/Testpoints/*.csv`.
+
+### Les règles à suivre
+
+- La CI ajoute un commit « Update Outputs » sur chaque branche : **`git pull` avant de retoucher
+  le projet**.
+- Ne jamais modifier les sorties générées à la main.
+- En cas d'erreur KiBot : télécharger l'artefact `log_file`, lire `kibot_run.log` et simplifier
+  l'élément en cause.
+
+***
+
+## Le process GitHub
+
+Le détail est dans le `CONTRIBUTING.md` copié dans chaque projet et dans
+[`github-process.md`](skills/kicad-kibot/references/github-process.md). Ce process vient du dépôt
+Fitbuddy (novembre 2026), adapté à OPEN_PHASE.
+
+### Mise en place (une fois, quand on a demandé de créer le dépôt)
+
+```bash
+gh repo create foukouda/<PROJET> --private --source <dossier> --push     # ou --public si demandé
+git push -u origin dev
+python -I .github/github_setup.py --dry-run      # montre ce qui changerait
+python -I .github/github_setup.py                # applique
+```
+
+`github_setup.py` crée ou met à jour les labels et les jalons. On peut le relancer : rien n'est
+dupliqué. Il remplace les labels GitHub par défaut `enhancement` et `invalid`, et ne les supprime
+que si aucune issue ni PR ne les porte. Options : `--dry-run`, `--repo propriétaire/nom`.
+
+<details>
+<summary>Les 22 labels</summary>
+
+| Groupe | Label | Sens |
+|---|---|---|
+| Type | `bug` | Quelque chose est faux : schéma, PCB, BOM, fichiers ou CI |
+| Type | `vérification` | À vérifier : peut se révéler correct |
+| Type | `décision` | Demande une décision du responsable du projet |
+| Type | `idée` | Amélioration proposée, pas indispensable |
+| Type | `question` | Demande d'information, pas de travail prévu |
+| Priorité | `P0` | Bloquant : empêche d'atteindre le jalon |
+| Priorité | `P1` | Important : à faire dans le jalon |
+| Priorité | `P2` | Non bloquant : quand il y a le temps |
+| Partie | `schéma` | Schéma KiCad : symboles, valeurs, connexions |
+| Partie | `pcb` | Placement, routage, plans de cuivre, sérigraphie |
+| Partie | `fabrication` | BOM, Gerbers, fichier de placement, commande |
+| Partie | `mise-en-route` | Première mise sous tension et essais d'une carte reçue |
+| Partie | `mesures` | Justesse, bruit, bande passante, chauffe, mesurés sur la carte |
+| Partie | `simulation` | LTspice, openEMS, modèle thermique |
+| Partie | `ci` | KiBot, GitHub Actions, sorties générées |
+| Partie | `documentation` | README, guides, notes de conception |
+| Suivi | `à-trier` | Nouvelle : type, priorité et jalon pas encore posés |
+| Suivi | `rev-b` | Pour la prochaine révision de la carte |
+| Suivi | `duplicate` | Déjà signalé : fermer avec le lien vers l'issue d'origine |
+| Suivi | `wontfix` | Ne sera pas fait : la raison est dans le dernier commentaire |
+| Suivi | `good first issue` | Bon point d'entrée pour un nouveau venu |
+| Suivi | `help wanted` | Un coup de main est le bienvenu |
+
+</details>
+
+**Les jalons**, du plus urgent au plus lointain :
+
+| Jalon | Contenu |
+|---|---|
+| Rev A : prête à commander | Tout ce qu'il faut corriger, vérifier ou décider avant de commander (ERC, DRC, parité, BOM, fichiers de fabrication) |
+| Rev A : mise en route | Inspection, première mise sous tension limitée en courant, rails, puis essai de chaque fonction |
+| Rev A : validation | Chaque fonction mesurée contre la spécification |
+| Rev B | Corrections et améliorations pour la révision suivante |
+
+Ensuite : une issue **#1 Sommaire** épinglée, qui liste chaque issue sous son jalon avec une case
+à cocher, et chaque issue rattachée comme sous-issue de #1. Les formulaires d'issues n'apparaissent
+sur GitHub qu'une fois sur `main`.
+
+### Les formulaires d'issues
+
+| Formulaire | Pour | Labels posés |
+|---|---|---|
+| 🐞 Problème sur la carte | Quelque chose est faux dans le schéma, le PCB, la BOM, les fichiers de fabrication ou la CI | `bug`, `à-trier` |
+| 🔍 Point à vérifier | Un doute qui peut se révéler correct | `vérification`, `à-trier` |
+| 🔬 Carte reçue : défaut ou mesure | Un résultat de mise en route ou de mesure sur une vraie carte | `mise-en-route`, `à-trier` |
+| ❓ Décision à prendre | Un choix qui revient au responsable du projet | `décision`, `à-trier` |
+| 💡 Idée ou amélioration | Utile mais pas indispensable | `idée`, `à-trier` |
+| 🧩 Tâche | Un travail qui n'est pas un défaut (générer, commander, écrire une procédure) | `à-trier` |
+
+Les issues vides sont désactivées. La page de choix renvoie vers l'issue #1 et vers `CONTRIBUTING.md`.
+
+### Écrire une issue
+
+- Titre : `Zone : ce qui ne va pas`. Une issue = un problème qu'on ferme d'un coup.
+- Corps : **Constat** / **À faire** (une case par action) / **Terminé quand**, avec la preuve et son niveau.
+- Une issue est triée quand elle a un type, au moins une partie, une priorité, un jalon et une ligne dans #1.
+- Commentaire de fin d'étape, toujours : `**Fait** : … / **Preuve** : … / **Reste** : … / **Suite** : …`
+
+**Niveaux de preuve**, du plus fort au plus faible :
+
+| Niveau | Veut dire |
+|---|---|
+| **MESURÉ** | Vu sur une vraie carte, avec l'appareil et les conditions |
+| **DRC-ERC** | Trouvé ou vérifié par `kicad-cli` (ou KiCad) sur un commit donné |
+| **FICHE TECHNIQUE** | Lu dans la fiche du fabricant, page et tableau cités |
+| **SIMULATION** | LTspice, openEMS ou modèle thermique du dossier `Simulation/` |
+| **À VÉRIFIER** | Un doute, rien de prouvé |
+
+### Branches, PR et commits
+
+- `main` : état stable. `dev` : intégration.
+- Une branche par issue depuis `dev` à jour : `fix/N-sujet`, `feature/N-sujet`, `docs/N-sujet`.
+- PR en brouillon vers `dev` dès le premier commit : `gh pr create --draft --base dev`. Le modèle
+  demande `Issue : #N`, ce qui change, le niveau de preuve, le tableau ERC/DRC avant → après et
+  quatre cases (aucun nouveau défaut, routage touché seulement où l'issue le demande, ligne de
+  CHANGELOG, commentaire de fin d'étape).
+- Commits à l'impératif en anglais, issue citée (`Route the rail LED anodes (#2)`), corps qui dit
+  pourquoi et ce qui a été vérifié.
+- Un mot-clé de fermeture dans une PR vers `dev` ne ferme rien : fermer l'issue à la main
+  (commentaire Fait / Preuve, lien vers la PR) et la cocher dans #1.
+- Une seule personne à la fois sur un `.kicad_pcb` ou une feuille : ces fichiers ne se fusionnent pas.
+- **PR empilées** (fix/6 basée sur fix/5…) : fusions locales `--no-ff` dans `dev`, dans l'ordre,
+  une par PR (« Merge PR #13: … »). **Avant** de pousser, `gh pr edit N --base dev` sur chaque PR
+  empilée, sinon elles restent ouvertes. GitHub marque alors toutes les PR fusionnées au push.
+
+### Pousser (« push sur github »)
+
+« push » veut dire que le travail finit sur **`main`**, pas seulement sur `dev`. La CI ajoute un
+commit « Update Outputs » sur chaque branche, d'où cette routine :
+
+```bash
+git fetch
+git pull --ff-only origin dev     # annuler d'abord une réécriture locale du .kicad_pro par KiCad (GIT_HASH_*)
+git commit …
+git merge -s ours origin/main -m "Merge origin/main into dev (keep dev's generated outputs)"
+git push origin dev
+git merge-base --is-ancestor origin/main dev && git push origin dev:main
+```
+
+- Jamais de force push. Jamais de tag sans demande.
+- Gros fichiers non suivis (vidéos de plusieurs dizaines de Mo) : demander avant de les ajouter à l'historique.
+
+***
+
+## Les scripts
+
+Ils sont dans `skills/kicad-kibot/scripts/` (dans `~/.claude/skills/kicad-kibot/scripts/` une fois
+installés). Ils demandent Python 3.10 ou plus et se lancent avec `python -I`. Chacun affiche son
+aide avec `--help`.
+
+### `new_project.py`
+
+Voir [Démarrer un nouveau projet](#démarrer-un-nouveau-projet) et
+[Mettre un projet existant au standard](#mettre-un-projet-existant-au-standard).
+
+Messages d'arrêt possibles :
+
+| Message | Cause |
+|---|---|
+| `--name: letters, digits, _ and - only` | Caractère interdit dans `--name` |
+| `sheet name '…': letters, digits, spaces and . , + - _ only` | Caractère interdit dans `--main-sheet` ou `--frontend-sheet` |
+| `… is not empty (use --existing …)` | Le dossier de destination contient déjà des fichiers |
+| `…: no .kicad_pro here (drop --existing …)` | `--existing` sur un dossier sans projet KiCad |
+| `placeholders left in [...]` | Un marqueur `__MOT__` n'a pas été remplacé (squelette modifié à la main) |
+| `ci.yaml: kibot_variant line not found` / `readme.txt: 3D render block not found` | L'overlay a été modifié et le script ne retrouve plus le texte à remplacer |
+| `git … failed` | Clone du template impossible (réseau, `--kdt-ref` inconnu) ou erreur git locale |
+
+### `sch_style.py`
+
+Contrôle et pose le style maison sur une feuille `.kicad_sch`. Les commandes d'écriture ne
+touchent jamais au fichier d'entrée, sauf avec `--in-place` ; elles gardent les fins de ligne
+(CRLF ou LF) et donnent un nouvel uuid à chaque élément ajouté.
+
+| Commande | Rôle |
+|---|---|
+| `palette` | Imprime la palette et l'usage de chaque couleur |
+| `audit FEUILLE...` | Contrôle les feuilles, une ligne par écart ou `OK` ; code de sortie 1 s'il y a un écart |
+| `scaffold FEUILLE -o SORTIE` | Pose la colonne de notes et le panneau TEST POINTS, passe la feuille en A3 |
+| `band FEUILLE -o SORTIE --x --y --w --text "…" [--kind block]` | Ajoute un bandeau |
+| `tab FEUILLE -o SORTIE --x --y1 --y2 --label "PHASE U" [--caption "…"]` | Ajoute un onglet vertical de voie répétée |
+
+**Ce que vérifie `audit`** :
+
+- le format est A3 ;
+- la feuille a un titre `${TITLE}` (ou `${SHEET_NAME_1}` sur la page de garde) ;
+- chaque fond de text_box est une couleur de la palette ou des pages de documentation ;
+- les polices sont Arial ou Times New Roman ;
+- les bandeaux (text_box de 6,35 mm de haut) sont en majuscules ;
+- sur une feuille fonctionnelle, les cinq panneaux existent : DESCRIPTION, DESIGN NOTE,
+  LAYOUT NOTE, CALCULS & BUDGET, TEST POINTS.
+
+Les pages de documentation (nom contenant `block diagram`, `project architecture`,
+`power - sequencing`, `revision history`, et la page de garde) ne demandent pas les cinq panneaux.
+OPEN_PHASE et OPEN_WEIGHT sortent OK sur toutes leurs feuilles.
+
+**Options de `scaffold`** :
+
+| Option | Défaut | Rôle |
+|---|---|---|
+| `-o SORTIE` / `--in-place` | l'un des deux obligatoire | Fichier écrit |
+| `--x`, `--y`, `--w` | 270.51, 39.37, 102.87 | Position et largeur de la colonne de notes (mm) |
+| `--topic` | `SUJET` | Suffixe du bandeau `DESIGN NOTE · SUJET` |
+| `--block "…"` | — | Ajoute aussi un bandeau rouge de bloc sur toute la largeur de la zone des circuits |
+| `--frame` | — | Ajoute aussi le cadre gris de la zone des circuits |
+| `--no-tp` | — | Ne pose pas le panneau TEST POINTS |
+| `--keep-paper` | — | Garde le format de la feuille au lieu de passer en A3 |
+| `--force` | — | Ajoute un jeu de panneaux même si la feuille a déjà un panneau DESCRIPTION |
+
+Les corps des panneaux font 26 mm (DESCRIPTION), 27,5 mm (DESIGN NOTE), 24 mm (LAYOUT NOTE) et
+40 mm (CALCULS & BUDGET), séparés de 1,27 mm, avec des textes « À remplir ». Le panneau TEST POINTS
+est posé à x 45.72, y 243, largeur 172.72, corps 35.65 mm.
+
+**`band`** : `--kind` prend une clé de la palette : `block`, `description`, `design`, `layout`,
+`calc`, `tp`, `host_seq`, `legend`, `external`, `arch_conn`, `arch_afe`, `arch_daq`, `arch_power`.
+
+**`tab`** : rectangle rouge de 5,07 mm de large entre `--y1` et `--y2`, nom en Arial 2 gras blanc
+tourné à 90°, légende grise facultative en bas à gauche de la voie.
+
+Exemple :
+
+```bash
+python -I sch_style.py scaffold "Power Supply.kicad_sch" -o /tmp/ps.kicad_sch \
+    --topic "BOOST" --block "BOOST  3.3 V → 6 V   ·   IC5 LT8362, 2 MHz" --frame
+python -I sch_style.py audit *.kicad_sch
+```
+
+### `sch_preview.py`
+
+```bash
+python -I sch_preview.py PROJET SORTIE [--dpi 70] [--pages 4,5] [--words]
+```
+
+1. Copie le projet dans un dossier temporaire : feuilles, `.kicad_pro`, `.kicad_prl`, tables de
+   bibliothèques, `Templates/`, `Logos/`, `lib/`, `kibot_resources/fonts/`.
+2. Exporte le schéma en PDF avec `kicad-cli sch export pdf`.
+3. Rend chaque page demandée en PNG avec PyMuPDF.
+
+Sorties dans `SORTIE` : `page_NN.png`, `sheets.pdf`, et avec `--words` un `words_pNN.txt` par
+page (une ligne par mot : `x0  y0  x1  y1  mot` en mm, séparés par des tabulations) pour trouver
+les textes qui débordent ou se chevauchent. Le projet d'origine n'est jamais touché. Le dossier
+doit contenir un seul `.kicad_pro`.
+
+### `kicad_check.py`
+
+```bash
+python -I kicad_check.py PROJET                          # affiche les comptes
+python -I kicad_check.py PROJET --save avant.json        # garde une référence
+python -I kicad_check.py COPIE --compare avant.json      # compare
+```
+
+| Option | Rôle |
+|---|---|
+| `--save FICHIER` | Enregistre les comptes en JSON |
+| `--compare FICHIER` | Compare avec une référence ; code de sortie 1 si un élément apparaît |
+| `--all-track-errors` | Signale toutes les erreurs de piste ; à utiliser dès que des remplissages de zones changent |
+| `--no-erc`, `--no-drc` | Saute l'ERC ou le DRC |
+
+Le script lance `kicad-cli sch erc --severity-all` et `kicad-cli pcb drc --schematic-parity
+--severity-all`, puis compte par `sévérité:type`, plus les non-connectés et les écarts de parité.
+Forme de la sortie (valeurs d'exemple) :
+
+```
+ERC: 0 errors, 0 warnings
+DRC: 0 errors, 2 warnings, 0 unconnected, 0 parity
+       2  warning:silk_overlap
+
+compared with avant.json (before -> after):
+    drc warning:silk_overlap: 3 -> 2
+no new item
+```
+
+La règle : comparer la copie modifiée avec **la même référence** prise sur les fichiers
+d'origine. Aucun type nouveau, aucun non-connecté ni écart de parité en plus.
+
+### `tools/make_skeleton.py` (dans le dépôt seulement)
+
+Refait `assets/skeleton/` à partir d'un projet vide au style maison. Voir
+[Changer le squelette](#changer-le-squelette).
+
+***
+
+## Le style du schéma
+
+Résumé de [`schema-style.md`](skills/kicad-kibot/references/schema-style.md), qui donne toutes les
+cotes. La référence visuelle est OPEN_PHASE (`Schematic/OPEN_PHASE-schematic.pdf` dans son dépôt).
+
+> **Comment lire les images de cette partie.** Elles viennent des feuilles d'OPEN_PHASE. Chaque
+> élément expliqué porte une **pastille rose numérotée** (et un cadre rose quand il faut le
+> délimiter). Le tableau sous l'image donne, pour chaque numéro, ce qu'est l'élément et à quoi il
+> sert. Les images sont refaites par [`tools/make_doc_images.py`](#refaire-les-images-du-readme).
+
+### La grammaire commune
+
+| Élément | Style |
+|---|---|
+| Format | **A3 pour toutes les feuilles** (420 × 297 mm) |
+| Titre de page | text_box `[${#}] ${TITLE}`, Times New Roman 8 gras, rouge `162 22 34`, sans fond, centré en haut (y 20.32) |
+| Cartouche | `Templates/KDT_Template_GIT.kicad_wks` avec le logo INGÉNIERIE FRANCE. Jamais de logo posé sur la feuille. Les références (fiches techniques, notes d'application) vont dans les *Comments* du cartouche ou en texte Arial 1.27 |
+| Bandeau | text_box de **6,35 mm** de haut, fond plein, texte **Arial 1.8 gras blanc**, justifié à gauche, marges 1.6, sans contour, en **MAJUSCULES** |
+| Corps de panneau | text_box collé sous son bandeau, même largeur, **Arial 1.27 noir**, `justify left top`, marges 1.3525, fond clair de la même famille |
+| Écart entre panneaux | 1,27 mm |
+| Police | Arial pour tout le contenu, Times New Roman réservé aux titres du template KDT |
+| Séparateur dans un titre | `   ·   ` (trois espaces, point médian, trois espaces) |
+
+### La palette
+
+| Rôle | Bandeau (RGB) | Bandeau (hex) | Corps (RGB) |
+|---|---|---|---|
+| Bloc fonctionnel, titre de section, onglet de voie | `162 22 34` | `#A21622` | — |
+| DESCRIPTION | `0 105 120` | `#006978` | `230 243 245` |
+| DESIGN NOTE · SUJET | `205 100 0` | `#CD6400` | `253 241 226` |
+| LAYOUT NOTE | `0 82 165` | `#0052A5` | `228 238 250` |
+| CALCULS & BUDGET | `46 125 50` | `#2E7D32` | `232 245 233` |
+| TEST POINTS | `106 27 154` | `#6A1B9A` | `243 232 246`, texte `110 90 120` |
+| SÉQUENCE CÔTÉ HÔTE (Power - Sequencing) | `55 71 79` | `#37474F` | `236 239 241` |
+| LEGEND, DOCUMENT INDEX | `70 70 70` | `#464646` | — |
+
+Autres couleurs : cadre de la zone des circuits `200 200 200` trait 1 ; légende grise sous une voie
+`105 105 105` ; encadré d'alerte à contour rouge `255 0 0` trait 0.8 sur fond blanc, posé à côté du
+composant concerné. `sch_style.py palette` imprime la liste complète.
+
+<p align="center">
+  <img alt="Palette du schéma : bandeaux et corps de panneau" src="docs/images/palette-schema.png" width="80%">
+  <br><sub>À gauche le bandeau (texte blanc), au milieu le corps du panneau qui va dessous, à droite les valeurs RGB.
+  Le corps du panneau TEST POINTS a un texte gris violet (<code>110 90 120</code>) au lieu du noir.</sub>
+</p>
+
+### La feuille fonctionnelle
+
+Les pages 4 à 8 suivent toutes le même plan : les circuits à gauche, les notes à droite, les
+points de test en bas, le cartouche en bas à droite. Exemple : la page 6 d'OPEN_PHASE,
+Power Supply - Analog Rails.
+
+<p align="center">
+  <img alt="Feuille fonctionnelle annotée (OPEN_PHASE, page 6)" src="docs/images/anat-feuille-fonction.png" width="100%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Titre de page** `[6] Power Supply - Analog Rails` | Numéro et nom de la feuille (`[${#}] ${TITLE}`), Times New Roman gras rouge, centré en haut. C'est le même nom que dans l'index de la page de garde et dans le cartouche. |
+| 2 | **Bandeau de bloc** pleine largeur | Nomme le bloc dessiné juste en dessous : `FONCTION · REF PIÈCE, caractéristique` (ici `BOOST 3.3 V → 6 V · IC5 LT8362, 2 MHz`). On sait ce que fait un circuit avant d'avoir lu un seul symbole. |
+| 3 | **Deux demi-bandeaux** côte à côte | Deux blocs de même rang, chacun sur 110,49 mm (ici `+5VA PRÉCISION` et `+2.5VA PRÉCISION`). |
+| 4 | **Zone des circuits** | Cadre gris `200 200 200` de x 45.72 à 266.7 mm, y 39.37 à 240.03 mm. Tous les symboles restent dedans ; rien ne déborde sur la colonne de notes. |
+| 5 | **Encadré d'alerte** | Contour rouge sur fond blanc, posé à côté du composant concerné, pour une remarque qui surprendrait à la relecture (ici C14 / C15 : « Don't panic… », une empreinte 4 bornes qui n'est pas une erreur). |
+| 6 | **DESCRIPTION** (teal) | Ce que fait la feuille, la chaîne complète de l'entrée à la sortie, où vont les sorties, les simulations liées. Toujours en premier. |
+| 7 | **DESIGN NOTE · SUJET** (orange) | Une note par sujet (ici `BOOST`, puis `RAILS +5VA / +2.5VA`). Chaque puce donne un choix, sa raison et sa source. |
+| 8 | **LAYOUT NOTE** (bleu) | Les consignes pour le routage du PCB : boucles courtes, Kelvin, plans, découplage au plus près. |
+| 9 | **CALCULS & BUDGET** (vert) | Les formules avec les valeurs et les repères du schéma, le résultat avec son unité, le budget de courant, les marges. |
+| 10 | **TEST POINTS** (violet) | Une phrase sur la pastille utilisée, puis les symboles TP posés dans le panneau, chacun sur son net. Un TP par rail et par signal utile à la mise en route. |
+| 11 | **Cartouche** | Projet, carte, feuille, date, révision, commit… Détail champ par champ dans [Le cartouche](#le-cartouche-champ-par-champ). |
+
+Les cotes du plan :
+
+```
+ y 20    [n] Titre (Times 8 rouge)
+ y 39.37 ┌─ BANDEAU DE BLOC (rouge) ─────────────┐  DESCRIPTION
+         │                                       │  DESIGN NOTE · SUJET (une par sujet)
+         │   zone des circuits                   │  LAYOUT NOTE
+         │   x 45.72 → 266.7, y 39.37 → 240.03   │  CALCULS & BUDGET
+         │   cadre gris 200, trait 1             │  colonne x 270.51, largeur 102.87
+         └───────────────────────────────────────┘
+ y 243   TEST POINTS (x 45.72, largeur 172.72,      cartouche
+         corps 35.65 mm, symboles TP dedans)
+```
+
+- **Un bandeau rouge par bloc** au-dessus de son circuit : `FONCTION   ·   REF PIÈCE, caractéristique`
+  (ex. `BOOST  3.3 V → 6 V   ·   IC5 LT8362, 2 MHz`). Pleine largeur 220.98 mm, ou deux demi-blocs
+  de 110.49 mm côte à côte.
+- **Voies répétées** (U, V, W, batterie…) : un onglet vertical rouge de 5,07 mm sur toute la hauteur
+  de la voie, nom tourné à 90°, deux légendes grises en bas à gauche. Toutes les voies alignées sur
+  la même grille.
+- **Colonne de notes**, dans cet ordre : DESCRIPTION, une ou plusieurs `DESIGN NOTE · SUJET`,
+  LAYOUT NOTE, CALCULS & BUDGET. Hauteur ajustée au texte : pas de grand vide, pas de débordement.
+- **TEST POINTS** en bas à gauche : une phrase sur le type de pastille (CMS Ø1,5 mm
+  `TestPoint_Pad_D1.5mm`, face, hors BOM), puis les symboles TP posés dans le panneau. Un TP par
+  rail et par signal utile à la mise en route.
+
+#### Les voies répétées
+
+Quand une feuille dessine plusieurs fois le même circuit (phases U, V, W, batterie…), chaque voie
+reçoit les mêmes repères, au même endroit. Exemple : la page 5 d'OPEN_PHASE, recadrée sur la zone
+des circuits.
+
+<p align="center">
+  <img alt="Voies répétées annotées (OPEN_PHASE, page 5)" src="docs/images/anat-voies.png" width="85%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Bandeau de bloc** des voies | `INA241A4 + SHUNT 1 mΩ · 4 VOIES : U, V, W, BATTERIE` : ce que contient chaque voie et combien il y en a. |
+| 2 | **Demi-bandeau** du bloc voisin | `FILTRES · VOIES COURANT` : le second bloc de la page, sur la même ligne. |
+| 3 | **Onglets de voie** | Bande rouge verticale de 5,07 mm sur toute la hauteur de la voie, nom tourné à 90° (`PHASE U`, `PHASE V`, `PHASE W`, `BATTERIE`). On voit d'un coup d'œil quelle voie on lit ; les voies sont alignées sur la même grille. Posé par `sch_style.py tab`. |
+| 4 | **Légendes grises** | `Voie 1 · shunt R1 · IC2` et `ADC V8 courant · V7 tension` : relient la voie à ses repères et à l'entrée de l'ADC qui la lit. |
+| 5 | **Label global nommé par fonction** | `SHUNT_U-` : le préfixe dit ce que porte le net (`SHUNT_*`, `INA_*`, `ADC_*`). Un label global relie les feuilles, un label local ne relie rien d'une feuille à l'autre. |
+| 6 | **Label de sortie** | `INA_U` : la sortie de l'amplificateur, reprise par le filtre et par le point de test du même nom. |
+| 7 | **Valeur dans le corps** | `10kΩ` écrit dans le corps de R18 : la valeur se lit sans zoomer et ne chevauche pas la référence. |
+
+### Ce qu'on écrit dans les panneaux
+
+Les notes sont **en français** et disent *pourquoi* le circuit est ainsi. Voici les panneaux de la
+page 6 d'OPEN_PHASE, à taille lisible.
+
+**DESCRIPTION** : ce que fait la feuille, la chaîne complète
+(`+3.3V (hôte) → IC5 LT8362 boost → +6V → LTC6655 + LT3045-1 → +5VA / +2.5VA`), les sorties et où
+elles vont, les simulations liées.
+
+<p align="center"><img alt="Panneau DESCRIPTION" src="docs/images/panneau-description.png" width="75%"></p>
+
+**DESIGN NOTE · SUJET** : une puce `•` par décision, avec la raison et la source : broches tirées
+haut ou bas, choix de pièce, valeurs, ce qui a été écarté et pourquoi. Une note par sujet ; le
+sujet est dans le bandeau.
+
+<p align="center"><img alt="Panneau DESIGN NOTE" src="docs/images/panneau-design-note.png" width="75%"></p>
+
+**LAYOUT NOTE** : boucles à garder courtes (`SW → D2 → C30 → GND`), Kelvin, plans, découplage au
+plus près, zones à garder libres. C'est ce que lit la personne qui route le PCB.
+
+<p align="center"><img alt="Panneau LAYOUT NOTE" src="docs/images/panneau-layout-note.png" width="75%"></p>
+
+**CALCULS & BUDGET** : un titre de bloc, puis des lignes indentées de trois espaces : formule,
+valeurs du schéma avec repères, résultat avec unité
+(`VOUT = 1.6 V × (1 + R5/R6) = 1.6 × (1 + 1 MΩ / 365 kΩ) = 5.98 V`) ; budget courant par rail,
+pertes, marges ; source citée (simulation, fiche technique).
+
+<p align="center"><img alt="Panneau CALCULS & BUDGET" src="docs/images/panneau-calculs.png" width="75%"></p>
+
+**TEST POINTS** : la phrase du haut dit quelle pastille est utilisée et où (ici CMS Ø 1,5 mm,
+face avant, hors BOM, une par rail) ; les symboles TP sont posés dans le panneau, chacun sur son
+net, avec les `PWR_FLAG` des rails. Une remarque utile à la mise en route peut s'ajouter sous les
+symboles (ici D6 et le séquencement de VDRIVE).
+
+<p align="center"><img alt="Panneau TEST POINTS" src="docs/images/panneau-test-points.png" width="100%"></p>
+
+**Encadré d'alerte** : contour rouge, fond blanc, posé à côté du composant. Il désamorce une
+question qu'on se poserait en relisant (« pourquoi un condensateur à 4 bornes ? »).
+
+<p align="center"><img alt="Encadré d'alerte" src="docs/images/encadre-alerte.png" width="60%"></p>
+
+Typographie : vrais symboles `×  →  ≈  ±  µ  Ω  °C  ≥`, espace entre nombre et unité, point
+décimal. Les chiffres viennent de la netlist et des simulations, jamais inventés.
+
+### Le cartouche, champ par champ
+
+Le cartouche est le gabarit `Templates/KDT_Template_GIT.kicad_wks`, le même sur toutes les pages.
+Il ne se dessine pas : chaque champ est une variable, remplie par la feuille, par
+`new_project.py` ou par la CI.
+
+<p align="center">
+  <img alt="Cartouche annoté" src="docs/images/anat-cartouche.png" width="100%">
+</p>
+
+| N° | Champ | Ce qu'il affiche | D'où vient la valeur |
+|---|---|---|---|
+| 1 | Logo | Le logo INGÉNIERIE FRANCE | Image du gabarit (`Logos/LOGO_INGENIERIE_FRANCE_title_block.png`). Jamais de logo posé sur la feuille elle-même |
+| 2 | Comments | Les références de la feuille : fiches techniques, notes d'application, section du README | `${COMMENT1}` à `${COMMENT4}`, à remplir dans *Fichier → Mise en page* de chaque feuille |
+| 3 | Company | La société | `${COMPANY}` : option `--company`, définition `COMPANY` de `kibot_main.yaml` |
+| 4 | Board Name | Le nom de la carte | `${BOARD_NAME}` : option `--board` |
+| 5 | Project Name | Le nom du projet | `${PROJECT_NAME}` : option `--name` |
+| 6 | Variant | La variante KiBot (`DRAFT`, `PRELIMINARY`, `CHECKED`, `RELEASED`) | `${VARIANT}`, écrite par la CI ; vide dans un export local |
+| 7 | Git Hash | Le dernier commit qui a modifié le schéma | `${GIT_HASH_SCH}`, écrit par la CI (`git log -1 --format=%h`) |
+| 8 | Sheet Title | Le titre de la feuille | `${TITLE}` : le même que le titre en haut de page |
+| 9 | File Name | Le fichier `.kicad_sch` | `${FILENAME}` |
+| 10 | Designer | Le concepteur | `${DESIGNER}` : option `--designer` |
+| 11 | Date | La date de la feuille | `${ISSUE_DATE}` : *Mise en page* ; `new_project.py` met le jour de la création |
+| 12 | Revision | La version | `${REVISION}`, écrite par la CI : le dernier tag, suivi de `+ (Unreleased)` hors d'un tag (`+ (Unreleased)` seul tant qu'aucun tag n'existe) |
+| 13 | Sheet Path | La place de la feuille dans la hiérarchie | `${SHEETPATH}` (`/Project Architecture/Power_Supply/`) |
+| 14 | Reviewer | Le relecteur | `${COMMENT9}`, à remplir lors d'une revue |
+| 15 | Size | Le format | `${PAPER}` : A3 pour toutes les feuilles |
+| 16 | Sheet | Le numéro de la page et le nombre de pages | `${#}` of `${##}` |
+
+### Les pages de documentation
+
+Les pages 1, 2, 3, 9 et 10 ne portent pas de circuit : elles expliquent la carte. Chacune a sa
+mise en page.
+
+#### Page de garde (page 1)
+
+<p align="center">
+  <img alt="Page de garde annotée (OPEN_PHASE)" src="docs/images/anat-garde.png" width="100%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Nom de la carte** | `${BOARD_NAME}` en grand, Times rouge : la première chose qu'on lit. |
+| 2 | **Variant** | La variante KiBot du PDF (`${VARIANT}`), remplie par la CI. |
+| 3 | **Date et révision** | Date du dernier commit (`${RELEASE_DATE_NUM}`) et révision (`${REVISION}`) : on sait tout de suite de quand date le PDF. |
+| 4 | **Index des pages** | Rempli par la CI à partir des titres des feuilles. Les titres courts y tiennent sur une ligne. |
+| 5 | **`TOP VIEW`** | Bandeau rouge de 69,85 mm au-dessus du rendu 3D du dessus, posé par KiBot. |
+| 6 | **`BOTTOM VIEW`** | Même chose pour le dessous. |
+| 7 | **`NOTES`** (teal, 180,34 mm) | Une phrase qui résume la carte, le repère des composants non montés (croix rouge), ce que veut dire chaque variante. |
+| 8 | **Date en grand** | `${RELEASE_DATE}`, en gris clair. |
+| 9 | **`DESIGN CONSIDERATIONS`** (orange, 170,18 mm) | Bandeau au-dessus d'une rangée de cartes de 30,48 × 20,32 mm, en anglais, Arial 2 : les points à connaître avant d'ouvrir les feuilles. |
+| 10 | **Carte DESIGN NOTE** | Fond orange clair `253 241 226`, texte noir : un choix de conception. |
+| 11 | **Carte de point critique** | Fond rouge clair `250 232 232`, texte rouge gras : ce qui peut faire rater la carte. |
+| 12 | **Carte LAYOUT NOTE** | Fond bleu clair `228 238 250`, texte bleu gras : une consigne de routage. |
+| 13 | **Cartouche** | Voir [Le cartouche](#le-cartouche-champ-par-champ). |
+
+#### Block Diagram (page 2)
+
+<p align="center">
+  <img alt="Block Diagram annoté (OPEN_PHASE)" src="docs/images/anat-block-diagram.png" width="100%">
+</p>
+
+Chaque bloc est un text_box sans contour, texte Arial 2 centré sur trois lignes
+`Référence | rôle | valeur clé` (`IC5 LT8362 | boost, 2 MHz | +3.3V -> +6V`).
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Bandeau `SCHÉMA BLOC · …`** | Rouge, pleine largeur (373,38 mm) : ce que montre le schéma bloc. |
+| 2 | **Famille batterie** (violet `122 82 170`) | J3, le shunt R9 et J5 : le chemin du courant batterie. |
+| 3 | **Famille puissance moteur** (`175 67 103`) | J1, les shunts des phases et J2 : le chemin du courant moteur. |
+| 4 | **Voies analogiques** (bleu `74 153 204`, texte blanc) | Amplificateurs, diviseurs et filtres, avec la valeur clé (gain, coupure à −3 dB). |
+| 5 | **ADC / MCU** (vert `26 150 30`, Arial 2,2 gras) | Le circuit qui convertit : là où arrivent toutes les voies. |
+| 6 | **Alimentations** (jaune `255 224 128`, texte noir) | Boost, références, régulateurs, et les rails qu'ils produisent. |
+| 7 | **Éléments externes** | Sans fond, contour tireté gris `110 110 110` (ESC, carte hôte) : ce qui n'est pas sur la carte. |
+| 8 | **`SPÉCIFICATIONS CIBLES`** (teal) | Les valeurs visées : alimentation, courants continus et crête, plages, bande passante, ADC. |
+| 9 | **Titre de section** | Dans la couleur de sa famille (`BATTERY`, `PHASES`, `POWER SUPPLY`…). |
+| 10 | **Étiquette de liaison** | Ce qui passe sur la flèche : `Kelvin sense`, `30 A`, `V2`, `OUT-B`… |
+
+#### Project Architecture (page 3)
+
+<p align="center">
+  <img alt="Project Architecture annotée (OPEN_PHASE)" src="docs/images/anat-architecture.png" width="100%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Phrase d'aide** | Gris italique sous le titre : « Sheet hierarchy and signal flow. Click a block or its page number to open the sheet. » |
+| 2 | **Bandeau de catégorie** | Une colonne par catégorie, bandeau de 66,04 mm : connecteurs `74 155 203`, front-end analogique `21 128 61`, acquisition `111 84 181`, alimentation `176 64 102`, mécanique et interface hôte `120 120 120`. |
+| 3 | **Feuille hiérarchique** | Le nom de la feuille au-dessus, un résumé de 4 à 6 lignes dedans. Dans le PDF, un clic ouvre la page ; dans KiCad, un double-clic entre dans la feuille. |
+| 4 | **`Page N`** | En bas à droite du bloc : renvoie à la page du PDF. |
+| 5 | **Conducteurs de puissance** | Orange épais, avec ce qui y passe (`IN-U / V / W, IN-B`). |
+| 6 | **Rails** | Magenta, avec le nom du rail et la broche qui le reçoit (`+5VA AVCC`). |
+| 7 | **Signaux analogiques** | Verts (`4 x current`, `4 x voltage`). |
+| 8 | **Interface numérique** | Bleu tireté (`Digital interface`, SPI). |
+| 9 | **Bloc externe** | Bandeau gris et cadre tireté : la carte hôte, hors de ce projet. |
+| 10 | **`LEGEND`** | Une ligne par type de liaison. |
+| 11 | **`DOCUMENT INDEX`** | Les dix pages du projet. |
+
+#### Power - Sequencing (page 9)
+
+<p align="center">
+  <img alt="Power - Sequencing annotée (OPEN_PHASE)" src="docs/images/anat-sequencing.png" width="100%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Courbe de simulation** | Une courbe LTspice par cadre gris `120 120 120`, bandeau rouge `QUOI · SIMULATION NN` avec l'unité. Chaque chiffre de la page renvoie à une simulation. |
+| 2 | **`SÉQUENCE DES RAILS`** | Tableau rail / source / niveau / temps après la mise sous tension. |
+| 3 | **`DESIGN NOTE · SEUILS DE DÉMARRAGE`** | Les seuils des régulateurs qui fixent l'ordre de démarrage. |
+| 4 | **DESCRIPTION, DESIGN NOTE, CALCULS & BUDGET** | Les mêmes panneaux que sur une feuille fonctionnelle, en rangée. |
+| 5 | **`CHRONOLOGIE DU DÉMARRAGE (ÉCHELLE LOG)`** | Chaque rail sur une barre de temps : quand il est établi. |
+| 6 | **`SÉQUENCE CÔTÉ HÔTE (RECOMMANDÉE)`** (`55 71 79`) | Les étapes numérotées que le firmware de l'hôte doit suivre (attendre, reset, configurer, mesurer le zéro). |
+
+#### Revision History (page 10)
+
+<p align="center">
+  <img alt="Revision History annotée (OPEN_PHASE, haut de page)" src="docs/images/anat-revision.png" width="70%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Bandeau de version** | `${RELEASE_TITLE_UNRELEASED}`, Arial 1,905 gras blanc, 78,74 mm. |
+| 2 | **Corps** | `${RELEASE_BODY_UNRELEASED}` : la section `[Unreleased]` du `CHANGELOG.md`, réécrite par la CI à chaque passage. |
+| 3 | **Colonne suivante** | Libre pour la prochaine version taguée : décommenter le bloc `X.Y.Z` de `kibot_pre_set_text_variables.yaml` et y mettre `${RELEASE_TITLE_X.Y.Z}` / `${RELEASE_BODY_X.Y.Z}`. |
+
+Le texte n'est pas coupé : une section `[Unreleased]` trop longue sort du bas de la page (c'est le
+cas d'OPEN_PHASE fin novembre 2026). À chaque version taguée, ses entrées passent dans la section
+`[X.Y.Z]` du `CHANGELOG.md` et la colonne `[Unreleased]` repart vide.
+
+### Feuilles, connectivité et lisibilité
+
+- **Feuilles nommées par fonction** : `<Circuit principal> - <Fonction>` (`AD7606C-18 - ADC`,
+  `INA241 - Phase Sensing`). Titres courts, pour tenir dans l'index de la page de garde. Numéros
+  de page contigus.
+- Les pages du template décrivent **le** design, avec les valeurs du schéma et des simulations,
+  jamais l'exemple KDT.
+- **Labels globaux** entre feuilles : un label local sur deux feuilles ne relie rien.
+- Noms de nets par fonction et préfixe (`SHUNT_*`, `INA_*`, `ADC_*`). Rails : `+3.3V`, `+6V`,
+  `+5VA`, `+2.5VA`, `GND`, masse séparée `GND1`. Un `PWR_FLAG` par rail produit sur la carte.
+- Valeurs des résistances dans le corps quand c'est demandé, lisibles et alignées.
+- Déplacer des circuits pour aérer une page est permis, à condition que la netlist reste identique.
+- Écrire une feuille par script : les pièges de KiCad 10 (angles des labels et des champs, T avec
+  `(junction)`, cache `lib_symbols`) sont dans la fiche.
+
+***
+
+## Le style du PCB
+
+Résumé de [`pcb-style.md`](skills/kicad-kibot/references/pcb-style.md). La référence visuelle est
+la face du dessous d'OPEN_PHASE.
+
+**Principe : pas de texte nu.** Chaque inscription a une forme dessinée (bandeau, pastille,
+cartouche) avec le texte **en réserve** (évidé) dedans. La proposition se fait en rendu 3D recadré
+avant d'écrire.
+
+Les vues ci-dessous sont des rendus `kicad-cli` d'OPEN_PHASE tel qu'il sera fabriqué (vernis blanc,
+sérigraphie noire). Même lecture que pour le schéma : une pastille rose par élément, expliqué dans
+le tableau.
+
+### La face du dessous, élément par élément
+
+<p align="center">
+  <img alt="Face du dessous annotée (OPEN_PHASE)" src="docs/images/anat-pcb-dessous.jpg" width="85%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Cartouche de connecteur de puissance** (`MOTOR IN`, J1) | Cadre arrondi et bandeau plein le long du bord avec le titre en réserve. On sait quel câble va où sans ouvrir le schéma : `BATTERIE IN` / `BATTERIE OUT` en haut, `MOTOR IN` / `MOTOR OUT` en bas. |
+| 2 | **Pastille de broche** (`U`) | Un rond par broche, aligné sur la broche du connecteur : l'ordre des phases ou la polarité (`+` / `−`) se lit sur la carte. |
+| 3 | **Étiquettes de broches de J4** | Un anneau autour de chaque pastille, le nom du signal en réserve dans un bandeau, deux noms par ligne. Elles sont sur la face du dessous, donc lisibles quand on retourne la carte pour câbler les fils Dupont. |
+| 4 | **Pilule de point de test** (`+3.3V`) | La pastille et le nom de son net dans la même forme : on pose la sonde sans chercher. |
+| 5 | **Médaillons** (`BUSY` / `CONVST`) | Quand la place manque à droite de la pastille, l'étiquette passe dessous, reliée par un col. Deux signaux liés restent côte à côte. |
+| 6 | **Nom de voie** (`PHASE U`) | Au-dessus de chaque amplificateur : quelle voie on mesure. |
+| 7 | **Valeurs clés** (`40.2kΩ` / `10kΩ`) | Sous le diviseur de tension de chaque voie : on vérifie le montage sans le schéma. |
+| 8 | **Bande de colonne** (`INA241A4`) | Titre de la colonne des amplificateurs, avec la version montée. |
+| 9 | **Logos** | INGÉNIERIE FRANCE (empreinte `LOGO`) et open source hardware, côte à côte, en sérigraphie du dessous. |
+| 10 | **Bande dorée** | Cuivre GND laissé à nu (vernis ouvert), bordé d'une rangée de vias, autour de la zone de mesure. La sérigraphie ne doit jamais la toucher. |
+
+### La face du dessus, élément par élément
+
+<p align="center">
+  <img alt="Face du dessus annotée (OPEN_PHASE)" src="docs/images/anat-pcb-dessus.jpg" width="85%">
+</p>
+
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Tableau de versions** | Quelle version de la carte est montée, et ce que change chaque version. Détail dans le [gros plan](#en-gros-plan). |
+| 2 | **Étiquettes de rail à côté des LED** | `+3.3V`, `+6V`, `+5VA`, `+2.5VA` : chaque LED témoin dit quel rail elle surveille. |
+| 3 | **Bloc `FILTRE`** | Titre en réserve et lettre de voie (`B`, `W`, `V`, `U`) devant chaque rangée de filtres. |
+| 4 | **Bloc `LTC6655`** | Cadre et titre autour des deux chaînes référence + LDO, sous-titres `2.5V` et `5V` sous chacune. |
+| 5 | **Broche 1 de J4** | Anneau carré (les autres sont ronds) : J4 n'a pas de détrompeur, c'est le seul repère du sens. |
+| 6 | **Bande dorée** | La même que sur le dessous (n° 10). |
+| 7 | **Trou de fixation M3** | `MountingHole_3.2mm_M3_Pad_Via` (H1 à H4, déjà dans le squelette) : pastille reliée au GND par une couronne de vias. |
+
+### Les couleurs
+
+| Usage | Couleur |
+|---|---|
+| Carte fabriquée (à confirmer par projet) | Vernis blanc opaque personnalisé `#F4F4F0F5` + sérigraphie noire. Jamais le préréglage KiCad « White » : il est translucide et rend rose sur le cuivre |
+| Rendus et animations | Vernis bleu `#0B3A8CE6` + sérigraphie blanche, sur une **copie** de la carte seulement |
+
+**Couleurs des nets** (`.kicad_pro` → `net_settings.net_colors`), les mêmes sur tous les projets :
+
+| Net | RGB | Net | RGB |
+|---|---|---|---|
+| `+3.3V` | 255 220 0 (jaune) | `GND` | 60 120 230 (bleu) |
+| `+6V` | 255 140 0 (orange) | `GND1` / masse isolée | 150 80 230 (violet) |
+| `+5VA` | 230 50 50 (rouge) | `+2.5VA` | 40 200 90 (vert) |
+
+Lignes de puissance par paires, même teinte, entrée claire / sortie foncée : U `255 110 200` /
+`180 40 130`, V `0 220 230` / `0 135 150`, W `180 240 80` / `105 155 35`, batterie `255 190 140` /
+`195 115 65`. Un nouveau rail prend une teinte libre et la garde.
+
+<p align="center">
+  <img alt="Couleurs des nets" src="docs/images/palette-nets.png" width="90%">
+  <br><sub>Les couleurs des nets dans l'éditeur de PCB (elles ne sont pas imprimées sur la carte : elles servent à lire
+  le routage à l'écran).</sub>
+</p>
+
+### Les polices
+
+| Usage | Police |
+|---|---|
+| Titres de cartouche, étiquettes de rail, tableau de versions | **Airborne** 0,8 mm, en réserve |
+| Noms de broches, noms de TP | **Arial Black** 1 mm, en réserve |
+| Texte avec minuscules | Arial Black (Airborne n'a pas de minuscules : « mV » se lirait « MV ») |
+
+Tout texte en police de contour porte un `render_cache`, parce que la CI n'a pas Airborne : les
+éléments sont créés dans une carte de travail, enregistrés avec le Python de KiCad, puis seuls ces
+blocs sont recollés par uuid dans le fichier d'origine.
+
+### Les éléments
+
+| Élément | Style |
+|---|---|
+| Cartouche de connecteur de puissance (MR60, XT60, M12…) | Cadre à coins arrondis, bandeau plein le long du bord de carte avec le titre en réserve (`MOTOR IN`, `BATTERIE OUT`), une pastille ronde alignée sur chaque broche |
+| Étiquettes de broches d'un connecteur | Anneau autour de chaque pastille (carré sur la broche 1), bandeau plein et nom en Arial Black en réserve, en miroir sur la face du dessous |
+| Points de test | Pilule pleine de 2,1 mm de haut autour de la pastille, nom du net en réserve ; étiquette vers la droite si la place est libre, sinon un « médaillon » dessus ou dessous |
+| Étiquettes de rail à côté des LED | `+3.3V`, `+6V`, `+5VA`, `+2.5VA` en Airborne 0,8 en réserve |
+| Valeurs clés et noms de voie | Petits textes en réserve près des composants de mesure, pour lire la carte sans le schéma |
+| Tableau de versions | Seulement les colonnes qui changent d'une version à l'autre, la version montée cochée, le tout dans un groupe KiCad « Tableau versions » |
+| Logos | Logo maison (INGÉNIERIE FRANCE) et logo open hardware en sérigraphie du dessous, côte à côte |
+
+### En gros plan
+
+**Tableau de versions** (dessus). Une même carte peut être montée avec plusieurs versions d'un
+composant ; le tableau dit laquelle est montée et ce que chacune change.
+
+<p align="center"><img alt="Tableau de versions annoté" src="docs/images/zoom-tableau-versions.jpg" width="75%"></p>
+
+| N° | Case | À quoi elle sert |
+|---|---|---|
+| 1 | En-tête | Seulement les colonnes qui changent d'une version à l'autre, en Airborne, en réserve dans un bandeau plein. Une colonne identique partout se retire. |
+| 2 | Cases à cocher | Une par version possible. |
+| 3 | Ligne cochée | La version montée sur cette carte (ici A4) : on coche sa case, deux segments de 0,15 mm. |
+| 4 | `INA241` | Le suffixe de gain de l'amplificateur : A5 = 200 V/V, A4 = 100 V/V, A3 = 50 V/V, A2 = 20 V/V. |
+| 5 | `MOTEUR` | Les batteries visées, en nombre d'éléments en série (`1S-3S`). |
+| 6 | `mV/A` | L'échelle de la voie courant : gain × 1 mΩ de shunt. |
+| 7 | `I PIC` | Le courant crête prévu pour cette version. |
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Étiquettes de J4 et pilule de TP** (dessous)
+
+<img alt="J4 et pilule de TP annotés" src="docs/images/zoom-j4-tp.jpg" width="100%">
+
+1. Broche 1 : anneau **carré**.
+2. Autres broches : anneau rond.
+3. Une étiquette : bandeau plein, nom en Arial Black 1 mm en réserve.
+4. Deux noms par ligne, côté intérieur, dans l'ordre des pastilles (la rangée extérieure est trop près du bord).
+5. Pilule de point de test.
+
+</td>
+<td width="50%" valign="top">
+
+**Pilule et médaillons** (dessous)
+
+<img alt="Pilule et médaillons annotés" src="docs/images/zoom-medaillons.jpg" width="100%">
+
+1. Pilule : la pastille et son nom dans la même forme (TP2, `GND`).
+2. Médaillons : anneau, col et pilule de légende sous la pastille, quand la place à droite est prise ; deux signaux liés côte à côte.
+3. La pastille elle-même : CMS Ø 1,5 mm (`TestPoint_Pad_D1.5mm`), hors BOM.
+
+**Nom de voie et valeurs** (dessous)
+
+<img alt="Nom de voie et valeurs annotés" src="docs/images/zoom-voie.jpg" width="100%">
+
+1. Bande de colonne `INA241A4`.
+2. Nom de voie `PHASE U`.
+3. Valeurs clés du diviseur, sous les résistances.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Cartouche de connecteur** (dessous)
+
+<img alt="Cartouche de connecteur annoté" src="docs/images/zoom-cartouche-connecteur.jpg" width="55%">
+
+</td>
+<td valign="top">
+
+1. Bandeau plein le long du bord de carte, titre Airborne en réserve (`MOTOR IN`).
+2. Pastille ronde alignée sur chaque broche (`U`, `V`, `W`).
+3. Cadre à coins arrondis qui regroupe le tout.
+
+Airborne n'a pas de minuscules : sur la carte, `40.2kΩ` s'imprime `40.2KΩ`. Pour un texte où la
+casse compte (`mV`), prendre Arial Black.
+
+</td>
+</tr>
+</table>
+
+### Plans de cuivre et règles
+
+- Contours orthogonaux sur une grille de 0,05 mm, congés de 0,5 mm, chanfreins à 45° près des trous
+  de fixation ; plans voisins qui partagent leurs bords sans se chevaucher.
+- Une zone ne contient qu'un contour ; éviter les `copper_sliver`.
+- Pas de vias de couture sur les plans de puissance quand les connecteurs sont traversants. Pas de
+  via stitching GND sans demande précise. Aucun via dans une pastille CMS.
+- Courtyards IPC-7351 niveau C (0,1 mm). Pastilles des trous de fixation et des connecteurs à au
+  moins 0,3 mm du bord.
+
+***
+
+## Modifier un projet sans casser le travail
+
+Résumé de [`modifications-sures.md`](skills/kicad-kibot/references/modifications-sures.md).
+
+### Ce qui est permis
+
+| Demande | Permis |
+|---|---|
+| Rien de précis sur le PCB | Noms seulement : nets, champs Reference, contenu des textes de sérigraphie |
+| « corrige le DRC / l'ERC », « fais les corrections » | Placement et routage là où le défaut l'exige, avec avant/après et « valide » |
+| Sérigraphie, logo, tableau, étiquettes | Couches de sérigraphie seulement, le reste identique à l'octet près |
+| Plans de cuivre | La zone demandée et les remplissages qui changent à cause d'elle |
+| Remplacer une empreinte | Le bloc de cette empreinte seulement |
+
+Hors de ce cadre : décrire le problème et proposer, ne pas écrire.
+
+### Le déroulé
+
+1. **État** : `git status` et `git log -1` ; KiCad ouvert ? (fichiers `~*.lck`, processus, titre de
+   fenêtre avec `*`) ; travail non enregistré dans `.history/`.
+2. **Copie de travail** dans un dossier temporaire où le fichier garde son nom, à côté de son
+   `.kicad_pro` et de son `.kicad_dru`. Sauvegarde de l'original à part.
+3. **Référence** : `kicad_check.py <copie> --save avant.json`.
+4. **Modifier** en Python, en octets, avec la fin de ligne d'origine ; recoller par uuid
+   seulement les blocs changés.
+5. **Prouver** : `kicad_check.py --compare`, diff limité aux lignes attendues, tracés SVG par couche
+   identiques hors des couches visées, netlist et ERC identiques pour un changement de mise en page.
+6. **Montrer** l'avant/après au même cadrage et **attendre la validation**.
+7. **Écrire** : revérifier juste avant que le fichier n'a pas changé et que l'éditeur est fermé.
+8. **Commiter seulement si c'est demandé.**
+
+La fiche liste aussi les pièges du Python `pcbnew` de KiCad 10 (objets SWIG, `Flip`, `Duplicate`,
+remplissages fracturés, `copper_sliver` sans position) et de Windows (glob insensible à la casse,
+lancement de KiCad, place sur le disque).
+
+***
+
+## Vérifier et montrer
+
+Résumé de [`verification.md`](skills/kicad-kibot/references/verification.md).
+
+| Contrôle | Comment |
+|---|---|
+| ERC / DRC avant → après | `kicad_check.py --save` puis `--compare` ; une PR donne les comptes avant → après |
+| Netlist | `kicad-cli sch export netlist --format kicadxml -o net.xml <PROJET>.kicad_sch`, puis lecture des composants et des nets en Python (`PYTHONIOENCODING=utf-8` sous Windows, à cause de « Ω » et « µ ») |
+| Aperçu du schéma | `sch_preview.py` : regarder chaque page modifiée (débordement, vide, chevauchement) avant de la montrer |
+| Rendus 3D | `kicad-cli pcb render` avec une copie de la configuration KiCad (`KICAD_CONFIG_HOME`) et des chemins Windows ; à `-w 3200 -h 3600`, environ 44,7 px/mm |
+| Avant/après de sérigraphie | Deux rendus au même cadrage, recadrés sur la zone, côte à côte |
+| Avant/après de cuivre | Une image par couche ; plusieurs couches → une page de comparaison (Avant / Après / Rideau / Clignoter) |
+| Animation 3D du README | Rendu image par image avec `kicad-cli pcb render`, puis ffmpeg : `Images/<PROJET>.mp4` et `Images/<PROJET>-spin.webp` (un GIF de la même boucle pesait 27 Mo) |
+
+À savoir : le message `footprint_symbol_mismatch` de KiCad 10 affiche la valeur **du PCB** en
+l'appelant valeur du symbole ; lire la vraie valeur du symbole dans la netlist.
+
+***
+
+## Structure du dépôt
+
+```
+kicad-kibot-skill/
+├─ README.md                       ce fichier
+├─ CHANGELOG.md                    historique du skill (Keep a Changelog)
+├─ LICENSE                         MIT
+├─ install.ps1                     installation Windows
+├─ install.sh                      installation Linux / macOS / Git Bash
+├─ docs/images/                    images de ce README (feuilles et PCB annotés, squelette)
+├─ tools/
+│  ├─ make_skeleton.py             refait assets/skeleton/ à partir d'un projet vide
+│  └─ make_doc_images.py           refait les images annotées de docs/images/
+└─ skills/kicad-kibot/             ce qui est installé dans ~/.claude/skills/kicad-kibot
+   ├─ SKILL.md                     description, 10 règles d'or, quoi lire selon la demande
+   ├─ references/
+   │  ├─ projet-kibot.md           template KDT, ce que le standard change, lib/, feuilles, CI, README
+   │  ├─ schema-style.md           style du schéma : cotes, palette, panneaux, pages de documentation
+   │  ├─ pcb-style.md              style du PCB : couleurs, polices, éléments, plans, règles
+   │  ├─ modifications-sures.md    ce qui est permis, déroulé, pièges KiCad 10 et Windows
+   │  ├─ verification.md           ERC/DRC, netlist, aperçus, rendus 3D, animation
+   │  └─ github-process.md         issues, labels, jalons, PR, push
+   ├─ scripts/
+   │  ├─ new_project.py            créer un projet ou mettre un projet au standard
+   │  ├─ sch_style.py              palette, audit, scaffold, band, tab
+   │  ├─ sch_preview.py            schéma → PDF → PNG
+   │  └─ kicad_check.py            ERC + DRC, comparaison avant → après
+   └─ assets/
+      ├─ LICENSE-CERN-OHL-P-2.0.txt   licence des cartes
+      ├─ dru/                          règles JLCPCB 4 couches et PCBWay 6 couches 2 oz
+      ├─ skeleton/                     les dix feuilles A3, la carte vide, lib/ (H1-H4 M3)
+      └─ overlay/                      fichiers copiés dans chaque projet (CI, KiBot, README, issues…)
+```
+
+***
+
+## Faire évoluer le skill
+
+### La méthode
+
+1. Travailler sur la branche `dev` de ce dépôt.
+2. Modifier les fiches, les scripts ou les fichiers modèles.
+3. Tester : créer un projet dans un dossier temporaire avec `new_project.py`, lancer
+   `sch_style.py audit` et `kicad_check.py` dessus. Pour un changement de CI ou de KiBot, faire
+   passer la CI complète sur un projet de test.
+4. Ajouter une ligne dans `CHANGELOG.md`, section `[Unreleased]`.
+5. Commiter, pousser `dev`, puis avancer `main` sur `dev` (avance rapide).
+6. Relancer `install.ps1` ou `install.sh` : le skill installé est une copie.
+
+### Ajouter un fabricant
+
+Déposer `<fabricant>.kicad_dru` dans `skills/kicad-kibot/assets/dru/`. Le nom du fichier sans
+extension devient un choix de `--fab`. Garder le bloc « Silkscreen » et les exceptions de courtyard
+des TP et fiducials.
+
+### Changer le squelette
+
+Le squelette vient du premier OPEN_TEMP (24 octobre 2026), un projet vide au style maison.
+
+1. Ouvrir un projet vide au style maison, modifier ses feuilles ou sa carte dans KiCad.
+2. Si ce projet ne s'appelle pas `OPEN_TEMP` ou si ses pages 4 et 5 ne s'appellent pas
+   `AD7124-8 - ADC` et `NTC - Thermistors`, adapter les constantes en tête de `tools/make_skeleton.py`
+   (`SRC_NAME`, `SRC_REPO`, `MAIN_FILE`, `MAIN_NAME`, `FE_FILE`, `FE_NAME`).
+3. Lancer `python -I tools/make_skeleton.py <dossier du projet>`. Le script :
+   - efface `assets/skeleton/` puis le refait à partir des `.kicad_sch`, `.kicad_pro`, `.kicad_pcb`,
+     `.kicad_prl`, de la bibliothèque de symboles et des empreintes du projet ;
+   - remplace les textes propres au projet par des textes neutres (tableau `TEXTS`) et les noms par
+     des marqueurs (`NAMES`) ;
+   - vide les variables de version du `.kicad_pro` ;
+   - force le vernis blanc `#F4F4F0F5` et la sérigraphie noire ;
+   - affiche les clés de `TEXTS` qui n'ont servi à rien et les mots restés du projet source
+     (`AD7124`, `NTC`, `OPEN_TEMP`, `Thermis`, `foukouda`).
+4. Corriger jusqu'à `unused keys: none` et `left-overs: none`.
+5. Recréer `assets/skeleton/Computations/.gitkeep` et `assets/skeleton/Images/.gitkeep` : le script
+   ne les refait pas.
+6. Créer un projet de test avec `new_project.py` et lancer `sch_style.py audit` dessus.
+
+### Refaire les images du README
+
+Les images annotées de `docs/images/` sont faites par `tools/make_doc_images.py` à partir d'OPEN_PHASE
+(les PDF de `Schematic/` produits par sa CI, et sa carte rendue avec `kicad-cli pcb render`) et d'un
+projet neuf créé par `new_project.py` (pour `squelette-pages.png`).
+
+```bash
+python -I ~/.claude/skills/kicad-kibot/scripts/new_project.py /tmp/OPEN_DEMO --name OPEN_DEMO \
+    --board DEMOBOARD --repo exemple/OPEN_DEMO --main-sheet "AD7124-8 - ADC" \
+    --frontend-sheet "NTC - Thermistors" --no-git
+python -I tools/make_doc_images.py --ref <dossier OPEN_PHASE> --demo /tmp/OPEN_DEMO
+```
+
+- Il faut PyMuPDF, Pillow, NumPy et KiCad 10. Les deux rendus de la carte (4800 × 5400, environ
+  2 minutes) sont gardés dans un dossier de cache (`--cache`) ; `--only sheets,pcb,palette,demo`
+  refait une partie seulement.
+- Les positions des pastilles sont écrites dans le script, en points PDF pour les feuilles et en
+  millimètres de carte pour le PCB, pour OPEN_PHASE au commit `03d49bf`. Si une feuille de
+  référence bouge, relancer le script et vérifier que chaque pastille est encore sur son élément.
+- Le rendu du PCB est calé sur les quatre trous de fixation : le script les cherche dans l'image,
+  donc le placement reste juste si la taille du rendu change.
+
+### Monter de version le template KDT
+
+Changer `KDT_REF` dans `new_project.py` seulement après une CI complète réussie sur un projet de
+test. Le commit actuel, `82d3b1f`, est la base d'OPEN_PHASE et d'OPEN_WEIGHT (`079a4ec`) plus
+`collect_images: 'no'` sur les sorties `report` : sans ce réglage, la CI `DRAFT` d'une carte sans
+contour plante.
+
+### Changer les labels, les jalons ou le README des projets
+
+- Labels et jalons : listes `LABELS`, `REMOVED` et `MILESTONES` de `assets/overlay/.github/github_setup.py`.
+- README des projets : `assets/overlay/kibot_resources/templates/readme.txt`. Si le bloc des
+  rendus 3D ou les lignes du tableau des variantes changent, adapter `start_in_draft()` dans
+  `new_project.py`.
+- Formulaires d'issues : valider le YAML avec PyYAML. Une valeur sans guillemets qui contient « : »
+  casse le formulaire.
+
+***
+
+## Dépannage
+
+| Symptôme | Cause | Solution |
+|---|---|---|
+| La CI ne démarre pas après le premier push | Le push qui crée le dépôt, ou celui d'une branche identique à `main`, ne la lance pas | `gh workflow run CI --ref dev` |
+| La CI ne démarre pas après un push | Le push ne touchait que des fichiers `*.md` (`paths-ignore`) | Normal ; la lancer à la main si besoin |
+| La CI `PRELIMINARY` échoue sur une carte neuve | La carte n'a pas de contour | Rester en `DRAFT` tant que le PCB n'a pas de contour |
+| La CI `DRAFT` échoue sur la note de fabrication | Template KDT sans `collect_images: 'no'` | Garder `--kdt-ref 82d3b1f` |
+| Étape `notes` : « Wrong number of attributes for polyline » | Polylignes de niveau feuille avec `(fill …)`, vu en septembre 2026 | Retirer ces `(fill …)`. KiBot v2_dk10 de novembre 2026 lit bien `(fill (type none))` |
+| Push refusé juste après la CI | La CI a ajouté un commit « Update Outputs » | `git pull` avant de retoucher le projet |
+| Colonnes MPN de la BOM vides | Champs des symboles mal nommés | `Manufacturer_Name` et `Manufacturer_Part_Number`, ou adapter `MPN_FIELD` / `MAN_FIELD` |
+| Valeurs mélangées dans la BOM (« 36,5k » et « 365k ») | KiBot lit la virgule comme séparateur de milliers | Écrire les valeurs avec un point |
+| Page Revision History vide | `get_changelog.py` du template KDT d'origine | Garder celui de l'overlay (UTF-8, `[Unreleased]` sans date) |
+| Références perdues (R?, C?) après un renommage | `(project "<ancien nom>"` resté dans les instances des feuilles | Le renommer dans chaque `.kicad_sch` |
+| Les rendus 3D du README sont cassés | Variante `DRAFT`, qui ne produit pas de rendus | Les laisser en commentaire jusqu'à `PRELIMINARY` |
+| Les vues 3D montrent un bloc gris | La carte n'a pas encore de contour | Dessiner le contour |
+| Texte Airborne absent dans les sorties de la CI | Pas de `render_cache` sur le texte | Recréer le texte avec le Python de KiCad et recoller son bloc |
+| `kicad-cli pcb render` sort sans image ou plante | Chemins POSIX sous Windows | Passer des chemins Windows (`cygpath -w`) et `KICAD_CONFIG_HOME` = le dossier qui contient `10.0` |
+| Fichier KiCad entièrement réécrit dans le diff | Modifié avec `sed -i` sous Git Bash (CRLF → LF) | Modifier en Python, en octets, avec la fin de ligne d'origine |
+| DRC `lib_footprint_mismatch` | Empreinte modifiée sur la carte, pas dans `lib/` | La ré-enregistrer dans la bibliothèque du projet |
+| Les formulaires d'issues n'apparaissent pas | Ils ne sont lus que sur `main` | Avancer `main` |
+| `new_project.py` : `… is not empty` | Dossier de destination non vide | Choisir un dossier vide, ou `--existing` pour un projet déjà commencé |
+
+***
+
+## Projets de référence
+
+| Projet | Rôle |
+|---|---|
+| [OPEN_PHASE](https://github.com/foukouda/OPEN_PHASE) | **Référence visuelle** : les dix feuilles et la face du dessous du PCB. Quand une règle ne suffit pas, ouvrir la feuille ou la face équivalente et copier |
+| [OPEN_WEIGHT](https://github.com/foukouda/OPEN_WEIGHT) | Même style repris le 24 octobre 2026 ; scripts de simulation LTspice réutilisables (`Simulation/LTspice/`) |
+| [OPEN_TEMP](https://github.com/foukouda/OPEN_TEMP) | Premier projet créé avec le skill (28 novembre 2026) : CI `DRAFT` passée sur `dev` et `main` |
+
+***
+
+## Historique
+
+Voir [CHANGELOG.md](CHANGELOG.md).
+
+***
 
 ## Licence
 
