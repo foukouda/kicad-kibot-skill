@@ -8,7 +8,7 @@ Commands
                                   CALCULS & BUDGET) and the TEST POINTS panel, set paper A3
   band SHEET -o OUT --x --y --w --text "..." [--kind block]
                                   add one header band (block title, or a panel title)
-  tab SHEET -o OUT --x --y1 --y2 --label "PHASE U" [--caption "Voie 1 · ..."]
+  tab SHEET -o OUT --x --y1 --y2 --label "VOIE 1" [--caption "Voie 1 · ..."]
                                   add a vertical red side tab for a repeated channel
 
 Writing commands never touch the input file unless OUT is the same path (use --in-place).
@@ -266,7 +266,7 @@ def cmd_audit(args):
 
 PLACEHOLDER = {
     "description": "À remplir : ce que fait la feuille, la chaîne du signal ou de l'alimentation "
-                   "(ex. +3.3V → boost → +6V → LDO → +5VA), les références principales et où vont les sorties.",
+                   "(ex. entrée → étage 1 → étage 2 → sorties), les références principales et où vont les sorties.",
     "design": "• À remplir : pourquoi chaque choix (référence, valeur, broche tirée haut/bas), "
               "avec la page et le tableau de la fiche technique.\n• Une puce par décision.",
     "layout": "• À remplir : boucles à garder courtes, plans, Kelvin, découplage au plus près, "

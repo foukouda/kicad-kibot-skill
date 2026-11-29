@@ -2,18 +2,18 @@
 """Start a KiCad 10 project in the OPEN THRUST LAB standard, or bring an existing one to it.
 
 New project (DEST must not exist or be empty):
-  python -I new_project.py DEST --name OPEN_TEMP --board AD7124-8 --repo foukouda/OPEN_TEMP \
-      --tagline "Temperature sensing board" --main-sheet "AD7124-8 - ADC" \
-      --frontend-sheet "NTC - Thermistors" [--fab jlcpcb-4l]
+  python -I new_project.py DEST --name <PROJECT> --board <BOARD> --repo <owner>/<PROJECT> \
+      --tagline "<one line>" --main-sheet "<Main IC> - <Function>" \
+      --frontend-sheet "<Inputs> - <Function>" [--fab jlcpcb-4l]
 
 Existing KiCad project (adds the KiBot / CI / docs files around it, never touches .kicad_* files):
-  python -I new_project.py DEST --existing --name OPEN_TEMP --board AD7124-8 --repo foukouda/OPEN_TEMP
+  python -I new_project.py DEST --existing --name <PROJECT> --board <BOARD> --repo <owner>/<PROJECT>
 
 What it does
   1. Fetches KDT_Hierarchical_KiBot (MIT, nguyen-v) at a pinned commit (--kdt-ref) and copies its
      kibot_yaml/, kibot_resources/ (scripts, fonts, colours), Templates/ and kibot_launch.sh.
   2. New project: copies the house skeleton (assets/skeleton, built by tools/make_skeleton.py from
-     the first OPEN_TEMP): ten A3 sheets already in the OPEN_PHASE style (cover page, Block
+     an empty house-style project): ten A3 sheets already in the house style (cover page, Block
      Diagram, Project Architecture, main IC sheet, front-end sheet, Power Supply - Analog Rails,
      Connectors, Holes - Fiducials with H1-H4, Power - Sequencing, Revision History), an empty
      board with the KDT documentation layers, a JLCPCB 4-layer stackup, white mask / black silk,
@@ -204,9 +204,9 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dest")
-    ap.add_argument("--name", required=True, help="project name, e.g. OPEN_TEMP")
-    ap.add_argument("--board", required=True, help="board name for the title blocks, e.g. AD7124-8")
-    ap.add_argument("--repo", required=True, help="GitHub owner/name, e.g. foukouda/OPEN_TEMP")
+    ap.add_argument("--name", required=True, help="project name, e.g. OPEN_<FUNCTION>")
+    ap.add_argument("--board", required=True, help="board name for the title blocks")
+    ap.add_argument("--repo", required=True, help="GitHub owner/name")
     ap.add_argument("--tagline", default="Open-hardware board")
     ap.add_argument("--main-sheet", default="Main - Function",
                     help='page 4, "<main IC> - <function>", e.g. "AD7124-8 - ADC"')
@@ -215,6 +215,8 @@ def main():
     ap.add_argument("--company", default="OPEN THRUST LAB")
     ap.add_argument("--designer", default="SIEBERT DIMITRY", help="as printed in the title block")
     ap.add_argument("--author", default="Dimitry Siebert", help="copyright line of the README")
+    ap.add_argument("--website", default="https://opentruslab.vercel.app/",
+                    help="link on the company name in the README header")
     ap.add_argument("--fab", default="jlcpcb-4l", choices=[p.stem for p in (SKILL / "assets" / "dru").glob("*.kicad_dru")])
     ap.add_argument("--kdt-ref", default=KDT_REF)
     ap.add_argument("--existing", action="store_true", help="DEST already holds a KiCad project")
@@ -237,7 +239,7 @@ def main():
 
     today = datetime.date.today()
     values = {"PROJECT": a.name, "BOARD": a.board, "REPO": a.repo, "COMPANY": a.company,
-              "DESIGNER": a.designer, "AUTHOR": a.author, "TAGLINE": a.tagline,
+              "DESIGNER": a.designer, "AUTHOR": a.author, "TAGLINE": a.tagline, "WEBSITE": a.website,
               "YEAR": str(today.year), "DATE": today.isoformat(), "RELEASE_DATE": today.strftime("%d-%b-%Y"),
               "MAIN_FILE": a.main_sheet, "MAIN_NAME": sheet_name(a.main_sheet),
               "FE_FILE": a.frontend_sheet, "FE_NAME": sheet_name(a.frontend_sheet)}

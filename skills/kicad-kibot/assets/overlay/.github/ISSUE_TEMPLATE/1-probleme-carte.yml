@@ -43,7 +43,7 @@ body:
     attributes:
       label: Conséquence si on fabrique tel quel
       description: Ce qui se passe sur la vraie carte. Écrire « aucune » si c'est seulement cosmétique.
-      placeholder: "D3 ne s'allume jamais : on perd l'indication du rail +5VA à la mise en route."
+      placeholder: "D3 ne s'allume jamais : on perd l'indication du rail +5V à la mise en route."
     validations:
       required: true
   - type: textarea

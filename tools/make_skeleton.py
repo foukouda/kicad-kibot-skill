@@ -5,7 +5,7 @@ The source is the first OPEN_TEMP (2026-10-24): every documentation page and fun
 drawn in the OPEN_PHASE style, no circuit yet. Its project-specific texts are replaced by neutral
 ones and by placeholders that new_project.py fills in:
 
-  __PROJECT__  __BOARD__  __REPO__  __TAGLINE__
+  __PROJECT__  __BOARD__  __REPO__  __TAGLINE__  __COMPANY__  __DESIGNER__
   __MAIN_FILE__ / __MAIN_NAME__   page 4 (main IC sheet): file stem and sheet name
   __FE_FILE__ / __FE_NAME__       page 5 (front-end sheet)
 
@@ -77,7 +77,9 @@ TEXTS = {
     # Power - Sequencing
     "Ordre de montée des rails": "Ordre de montée des rails (page 6), temps d'établissement et délai minimal avant la mise "
                                  "en service de IC1. À remplir quand l'alimentation est dessinée (simulations LTspice).",
-    "• Rails d'abord": "• Rails d'abord, puis reset et configuration de IC1 par l'hôte.\n"
+    "Simulations LTspice prévues": "Simulations LTspice prévues dans Simulation/LTspice (démarrage, ondulation, PSRR, "
+                                   "filtres d'entrée).",
+    "• Rails d'abord":"• Rails d'abord, puis reset et configuration de IC1 par l'hôte.\n"
                        "• Vérifier les contraintes de séquencement de la fiche technique.",
     # Power Supply
     "Alimentation de l'AD7124-8": "À remplir : alimentation de la carte, rails analogiques et numériques. Architecture à "
@@ -117,6 +119,10 @@ NAMES = [
     ('(date "2026-10-24")', '(date "__DATE__")'),
     ('(property "RELEASE_DATE" "24-Oct-2026")', '(property "RELEASE_DATE" "__RELEASE_DATE__")'),
     ('(property "RELEASE_DATE_NUM" "2026-10-24")', '(property "RELEASE_DATE_NUM" "__DATE__")'),
+    # Company and designer come from --company / --designer, also on the board.
+    ('(property "COMPANY" "OPEN THRUST LAB")', '(property "COMPANY" "__COMPANY__")'),
+    ('(property "DESIGNER" "SIEBERT DIMITRY")', '(property "DESIGNER" "__DESIGNER__")'),
+    ("APPROVED BY OPEN THRUST LAB.", "APPROVED BY __COMPANY__."),
 ]
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
@@ -162,6 +168,10 @@ def main():
             data["text_variables"]["RELEASE_BODY_UNRELEASED"] = ""
             data["text_variables"]["RELEASE_DATE"] = ""
             data["text_variables"]["RELEASE_DATE_NUM"] = ""
+            data["text_variables"]["GIT_HASH_PCB"] = ""  # the source project's commit, not the new one's
+            data["text_variables"]["GIT_HASH_SCH"] = ""
+            data["text_variables"]["COMPANY"] = "__COMPANY__"
+            data["text_variables"]["DESIGNER"] = "__DESIGNER__"
             raw = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
         else:
             raw = replace_texts(raw, used)
@@ -180,7 +190,8 @@ def main():
     for p in DST.rglob("*"):
         if p.is_file():
             t = p.read_text(encoding="utf-8")
-            for word in ("AD7124", "NTC", "OPEN_TEMP", "Thermis", "foukouda"):
+            for word in ("AD7124", "NTC", "OPEN_TEMP", "Thermis", "foukouda",
+                         "OPEN_PHASE", "OPEN_WEIGHT", "SIEBERT", "OPEN THRUST LAB"):
                 if word in t:
                     leftovers.append(f"{p.name}: {word}")
     print("unused keys:", unused or "none")

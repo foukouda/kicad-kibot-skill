@@ -207,7 +207,7 @@
 		)
 		(uuid "1507f30c-9df4-4421-9cf1-dd88afac58a2")
 	)
-	(text_box "Simulations LTspice prévues dans Simulation/LTspice (démarrage, ondulation, PSRR, filtres d'entrée), comme sur OPEN_PHASE et OPEN_WEIGHT."
+	(text_box "Simulations LTspice prévues dans Simulation/LTspice (démarrage, ondulation, PSRR, filtres d'entrée)."
 		(exclude_from_sim no)
 		(at 270.51 75.96 0)
 		(size 102.87 7.5)

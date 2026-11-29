@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Sub-project of <a href="https://opentruslab.vercel.app/">__COMPANY__</a>
+  Sub-project of <a href="__WEBSITE__">__COMPANY__</a>
 </p>
 
 <p align="center" width="100%">

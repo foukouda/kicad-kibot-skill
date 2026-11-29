@@ -7,8 +7,19 @@
 -   New projects start from the house skeleton (ten A3 sheets in the OPEN_PHASE style, empty
     board, H1-H4) built from the first OPEN_TEMP by tools/make_skeleton.py, instead of the raw
     KDT example sheets; --main-sheet / --frontend-sheet name pages 4 and 5
+-   README neutral for any board: placeholders instead of one project's names, generic legends
+    under the annotated pictures (the finished board is shown as an example only), sheet-name
+    examples per board type, new section "Adapter le standard à un projet", header picture and
+    ten-page overview made from a demo project with the default sheet names
+-   Issue forms, CONTRIBUTING and the scaffold DESCRIPTION text use generic examples
 
 ### Fixed
+
+-   New projects no longer carry another project's identity: the board's COMPANY / DESIGNER
+    properties and the fabrication notes follow --company / --designer, the stale OPEN_TEMP
+    commit hash is gone from the title block, and the Power - Sequencing note no longer names
+    OPEN_PHASE / OPEN_WEIGHT (make_skeleton.py keeps it that way and now flags these words)
+-   The README template links the company name to --website (new option) instead of a fixed URL
 
 -   New projects start on the DRAFT variant and KDT 82d3b1f (collect_images 'no'):
     the first CI run of a board without outline no longer fails

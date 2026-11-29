@@ -24,7 +24,7 @@ issue, jamais seulement dans une conversation, un message privé ou la mémoire 
 
 3. **Titre** : `Zone : ce qui ne va pas`. Exemples : `PCB : les LED de rail ne sont pas
    reliées à leurs résistances`, `BOM : IC3 n'a pas de référence LCSC`,
-   `Carte 2 : +5VA à 4,62 V à vide`.
+   `Carte 2 : rail +5V à 4,62 V à vide`.
 4. **Une issue = un problème** qu'on peut corriger et fermer d'un coup.
 5. **Donner la preuve et son niveau** (voir plus bas).
 

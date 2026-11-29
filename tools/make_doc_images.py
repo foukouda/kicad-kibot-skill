@@ -540,6 +540,10 @@ def demo_pages(demo, out):
         sheet.paste(im, (x, y + cap))
         d.rectangle([x - 1, y + cap - 1, x + tw, y + cap + th], outline=(190, 196, 204))
     save_png(sheet, out / "squelette-pages.png")
+    # Page 4 alone, for the README header: the house layout of a functional sheet, nothing filled in.
+    page = doc[3]
+    pix = page.get_pixmap(dpi=round(1820 / (page.rect.width / 72)))
+    save_png(Image.frombytes("RGB", (pix.width, pix.height), pix.samples), out / "squelette-feuille.png")
     shutil.rmtree(tmp, ignore_errors=True)
 
 

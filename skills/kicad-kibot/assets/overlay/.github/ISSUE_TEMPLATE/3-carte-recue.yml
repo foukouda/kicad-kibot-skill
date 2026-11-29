@@ -7,7 +7,7 @@ body:
       value: |
         ⚠️ **Si quelque chose a chauffé, fumé ou sent le brûlé** : couper l'alimentation, ne pas remettre sous tension, photographier la carte des deux côtés, puis écrire cette issue.
 
-        **Titre** : `Carte n° : ce qui a été vu`, par exemple `Carte 2 : +5VA à 4,62 V à vide`.
+        **Titre** : `Carte n° : ce qui a été vu`, par exemple `Carte 2 : rail +5V à 4,62 V à vide`.
   - type: input
     id: carte
     attributes:
@@ -29,7 +29,7 @@ body:
     attributes:
       label: Attendu
       description: La valeur attendue et sa source (schéma, simulation, fiche technique).
-      placeholder: "+5VA ≈ 5,0 V (feuille Power Supply - Analog Rails)"
+      placeholder: "+5V ≈ 5,0 V (feuille Power Supply - Analog Rails)"
     validations:
       required: true
   - type: textarea
