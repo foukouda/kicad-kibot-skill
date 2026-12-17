@@ -5,9 +5,11 @@ description: Standard OPEN THRUST LAB pour les projets KiCad 10 + KiBot (templat
 
 # KiCad 10 + KiBot : le standard OPEN THRUST LAB
 
-Ces règles viennent des projets OPEN_WEIGHT (`foukouda/OPEN_WEIGHT`) et OPEN_PHASE
-(`foukouda/OPEN_PHASE`), septembre à novembre 2026. OPEN_PHASE est la référence visuelle :
-quand une règle ne suffit pas, ouvrir la feuille ou la face du PCB équivalente et copier.
+Ces règles viennent des projets OPEN_WEIGHT, OPEN_PHASE et OPEN_TEMP (`foukouda/…`), septembre à
+décembre 2026. Les trois cartes ont la même identité : **vernis rouge `#A0141CF0`, sérigraphie
+blanche**, rouge `162 22 34` dans le schéma. Quand une règle ne suffit pas, ouvrir l'équivalent et
+copier : OPEN_PHASE pour le schéma et une carte de puissance, OPEN_TEMP pour une carte de capteurs,
+OPEN_WEIGHT pour un encadré de câblage.
 
 ## Règles d'or
 
@@ -28,12 +30,14 @@ quand une règle ne suffit pas, ouvrir la feuille ou la face du PCB équivalente
 6. **README.md est généré** par KiBot depuis `kibot_resources/templates/readme.txt` : modifier le
    gabarit (et le README pour qu'il soit juste avant la CI). Chaque chiffre de la doc est vérifié
    dans la netlist, avec son niveau de preuve.
-7. **Notes du schéma en français** et qui disent *pourquoi* : l'utilisateur doit comprendre
-   chaque choix en relisant la feuille.
+7. **Les notes du schéma disent *pourquoi*** : l'utilisateur doit comprendre chaque choix en
+   relisant la feuille. **Une seule langue par carte** : français par défaut (OPEN_WEIGHT,
+   OPEN_TEMP), anglais simplifié ASD-STE100 si la carte est en anglais (OPEN_PHASE) ou sur demande.
 8. **« push sur github » = `dev` puis `main`** (avance rapide), jamais de force push, jamais de
    tag sans demande (un tag X.Y.Z déclenche une release). `git pull` après chaque passage de la CI.
 9. **Pas de texte nu** : sur le PCB comme sur le schéma, l'utilisateur attend le style dessiné
-   (bandeaux, pastilles, texte en réserve), pas un texte posé à côté.
+   (bandeaux, pastilles, texte en réserve), pas un texte posé à côté. Un nouvel élément copie une
+   forme déjà présente sur une des trois cartes. Rendus et animations dans les vraies couleurs.
 10. **Ne pas reproposer ce qui a été refusé** : le via stitching GND a été refusé deux fois sur
     OPEN_PHASE. Sans demande précise (où, quelle densité), ne pas le proposer.
 
@@ -52,9 +56,9 @@ quand une règle ne suffit pas, ouvrir la feuille ou la face du PCB équivalente
 
 | Script | Rôle |
 |---|---|
-| `new_project.py DEST --name OPEN_X --board NOM --repo foukouda/OPEN_X` | Nouveau projet : squelette maison (dix feuilles A3 au style OPEN_PHASE, carte vide), ressources KDT épinglées, fichiers maison, CI en `DRAFT`, règles du fabricant, git `main` + `dev`. `--main-sheet` / `--frontend-sheet` nomment les pages 4 et 5. `--existing` : ajoute KiBot/CI/doc autour d'un projet existant sans toucher aux `.kicad_*`. |
-| `sch_style.py audit *.kicad_sch` | Contrôle le style : A3, titre, palette, panneaux présents sur les feuilles fonctionnelles. OPEN_PHASE et OPEN_WEIGHT sortent OK. |
-| `sch_style.py scaffold FEUILLE -o SORTIE` | Ajoute la colonne de notes et le panneau TEST POINTS (couleurs et cotes exactes). `band` et `tab` ajoutent un bandeau ou un onglet de voie. |
+| `new_project.py DEST --name OPEN_X --board NOM --repo foukouda/OPEN_X` | Nouveau projet : squelette maison (dix feuilles A3 au style OPEN_PHASE, carte vide rouge et blanche), ressources KDT épinglées, fichiers maison, CI en `DRAFT`, règles du fabricant, git `main` + `dev`. `--main-sheet` / `--frontend-sheet` nomment les pages 4 et 5. `--existing` : ajoute KiBot/CI/doc autour d'un projet existant sans toucher aux `.kicad_*`. |
+| `sch_style.py audit *.kicad_sch` | Contrôle le style : A3, titre, palette, panneaux présents sur les feuilles fonctionnelles (noms français ou anglais), une seule langue par carte. OPEN_PHASE, OPEN_WEIGHT et OPEN_TEMP sortent OK. |
+| `sch_style.py scaffold FEUILLE -o SORTIE` | Ajoute la colonne de notes et le panneau TEST POINTS (couleurs et cotes exactes) ; `--lang en` pour une carte en anglais. `band` et `tab` ajoutent un bandeau ou un onglet de voie. |
 | `sch_preview.py PROJET SORTIE [--pages 4,5] [--words]` | PDF puis PNG des feuilles, sur une copie. `--words` donne la position de chaque mot (chevauchements). |
 | `kicad_check.py PROJET --save avant.json` puis `--compare avant.json` | ERC + DRC avec parité schéma/PCB, comptés par type ; code 1 si un élément apparaît. |
 

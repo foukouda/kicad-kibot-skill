@@ -143,9 +143,32 @@ def replace_texts(text, used):
 
 
 def board_colours(text):
-    """White mask / black silk, as on OPEN_PHASE (kibot_globals prints these names)."""
-    text = re.sub(r'(\(type "(?:Top|Bottom) Silk Screen"\)\s*\(color )"[^"]*"', r'\1"Black"', text)
-    return re.sub(r'(\(type "(?:Top|Bottom) Solder Mask"\)\s*\(color )"[^"]*"', r'\1"#F4F4F0F5"', text)
+    """House red mask / white silk, as on the OPEN boards (kibot_globals prints these names), and the
+    same names in the fabrication notes stored on the board (the CI rewrites them)."""
+    text = re.sub(r'(\(type "(?:Top|Bottom) Silk Screen"\)\s*\(color )"[^"]*"', r'\1"White"', text)
+    text = re.sub(r"(BE LPI, COLOR )[A-Z]+", r"\1RED", text)
+    text = re.sub(r"(USING )[A-Z]+( NON-CONDUCTIVE)", r"\1WHITE\2", text)
+    return re.sub(r'(\(type "(?:Top|Bottom) Solder Mask"\)\s*\(color )"[^"]*"', r'\1"#A0141CF0"', text)
+
+
+def architecture_style(text):
+    """Project Architecture as on the finished boards: signal links as thick as the rails (0.8 mm), brown
+    "Page N" links, grey for the host block, which is outside the project."""
+    nl = "\r\n" if "\r\n" in text else "\n"
+    text = text.replace("\r\n", "\n")
+    text = re.sub(r"(\(width )0\.35(\)\s*\(type solid\)\s*\(color (?:21 128 61|40 90 200) 1\))", r"\g<1>0.8\2", text)
+
+    def page(m):
+        colour = "120 120 120" if float(m.group(2)) > 300 and float(m.group(3)) < 120 else "100 70 50"
+        return m.group(1) + f"(bold yes)\n\t\t\t\t(color {colour} 1)"
+    text = re.sub(r'(\n\t\(text "Page \d+"\n[^\n]*\n\t\t\(at ([\d.]+) ([\d.]+) 0\)(?:(?!\n\t\)).)*?\(size [\d. ]+\)\n\t\t\t\t)'
+                  r"\(color 0 0 0 1\)", page, text, flags=re.S)
+    return text.replace("\n", nl)
+
+
+# House net colours (references/pcb-style.md): power rails only, GND keeps the colour of its layer.
+NET_COLOURS = {"+2.5VA": "rgb(40, 200, 90)", "+3.0VA": "rgb(0, 190, 160)", "+3.3V": "rgb(255, 220, 0)",
+               "+5VA": "rgb(230, 50, 50)", "+6V": "rgb(255, 140, 0)"}
 
 
 def main():
@@ -172,6 +195,7 @@ def main():
             data["text_variables"]["GIT_HASH_SCH"] = ""
             data["text_variables"]["COMPANY"] = "__COMPANY__"
             data["text_variables"]["DESIGNER"] = "__DESIGNER__"
+            data["net_settings"]["net_colors"] = NET_COLOURS
             raw = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
         else:
             raw = replace_texts(raw, used)
@@ -181,6 +205,10 @@ def main():
             raw = raw.replace(old, new)
         if f.suffix == ".kicad_pcb":
             raw = board_colours(raw)
+        if rel == "Project Architecture.kicad_sch":
+            raw = architecture_style(raw)
+        if f.suffix == ".kicad_prl":  # 2 = net colours on all the copper, not only on the ratsnest
+            raw = re.sub(r'("net_color_mode": )\d', r"\g<1>2", raw)
         out = DST / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(raw.encode("utf-8"))

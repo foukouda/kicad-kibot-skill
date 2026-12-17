@@ -4,6 +4,20 @@
 
 ### Changed
 
+-   House board colours are now red `#A0141CF0` with white silkscreen, as on the finished boards:
+    skeleton stackup and fabrication notes, `kibot_globals.yaml`, make_skeleton.py, references and
+    README. Renders and animations use the real board colours (no blue copy any more)
+-   Net colours: one clearly different hue per rail, GND keeps the colour of its layer, colours
+    shown on all the copper (`net_color_mode` 2); the skeleton carries +2.5VA, +3.0VA, +3.3V, +5VA, +6V
+-   Skeleton page 3: 0.8 mm signal links and brown `Page N` links, as on the finished boards
+-   PCB style sheet rewritten from the three finished boards, with dimensions: board name block,
+    table of values, one-cell-per-connector band, information and wiring boxes, block pills, pin
+    labels on both sides of a header, text sizes by manufacturer rules
+-   Schematic notes: one language per board, French by default or ASD-STE100 English; sch_style.py
+    audit accepts both and reports a mix, scaffold has `--lang fr|en`, table-header grey 235 allowed
+-   README pictures remade from the red boards (power board, sensor board, wiring box), header
+    picture with the three boards; make_doc_images.py takes `--phase`, `--temp`, `--weight`,
+    reads the panel positions in the sheets and calibrates boards of any size
 -   New projects start from the house skeleton (ten A3 sheets in the OPEN_PHASE style, empty
     board, H1-H4) built from the first OPEN_TEMP by tools/make_skeleton.py, instead of the raw
     KDT example sheets; --main-sheet / --frontend-sheet name pages 4 and 5
@@ -15,6 +29,9 @@
 
 ### Fixed
 
+-   The docs no longer say that a `render_cache` is enough for the CI: the CI draws Airborne and
+    Arial Black texts with a fallback font in the 3D renders and in the Gerbers, so order from
+    Gerbers plotted locally
 -   New projects no longer carry another project's identity: the board's COMPANY / DESIGNER
     properties and the fabrication notes follow --company / --designer, the stale OPEN_TEMP
     commit hash is gone from the title block, and the Power - Sequencing note no longer names

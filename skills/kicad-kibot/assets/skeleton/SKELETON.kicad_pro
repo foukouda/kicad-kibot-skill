@@ -516,10 +516,11 @@
       "version": 5
     },
     "net_colors": {
+      "+2.5VA": "rgb(40, 200, 90)",
+      "+3.0VA": "rgb(0, 190, 160)",
       "+3.3V": "rgb(255, 220, 0)",
       "+5VA": "rgb(230, 50, 50)",
-      "+6V": "rgb(255, 140, 0)",
-      "GND": "rgb(60, 120, 230)"
+      "+6V": "rgb(255, 140, 0)"
     },
     "netclass_assignments": null,
     "netclass_patterns": []

@@ -1,17 +1,23 @@
 """Build the annotated pictures of the README (docs/images/).
 
-Every picture comes from the reference project OPEN_PHASE (schematic PDFs made by its CI, board
-rendered here with kicad-cli) or from a project freshly made by new_project.py. Each element the
-README explains gets a pink numbered badge; the README tables give the meaning of each number.
+The pictures come from three finished boards in the house colours (red mask, white silkscreen):
+OPEN_PHASE for the sheets (schematic PDFs made by its CI) and for the power-board silkscreen,
+OPEN_TEMP for the sensor-board silkscreen, OPEN_WEIGHT for the wiring box; and from a project
+freshly made by new_project.py. Each element the README explains gets a numbered badge; the README
+tables give the meaning of each number.
 
-    python -I tools/make_doc_images.py --ref <OPEN_PHASE folder> --demo <fresh project folder>
-        [--out docs/images] [--cache <folder for the 3D renders>]
+    python -I tools/make_doc_images.py --phase <OPEN_PHASE> --temp <OPEN_TEMP> --weight <OPEN_WEIGHT>
+        --demo <fresh project folder> [--out docs/images] [--cache <folder for the 3D renders>]
+        [--only sheets,pcb,palette,demo]
 
-Needs PyMuPDF and Pillow, plus KiCad 10 (kicad-cli) for the board renders and the demo PDF.
-The coordinates below (PDF points, board millimetres) are those of OPEN_PHASE at commit 03d49bf:
-if the reference sheets move, rerun and check the badges still sit on their element.
+Needs PyMuPDF, Pillow and NumPy, plus KiCad 10 (kicad-cli) for the board renders and the demo PDF.
+The boards are rendered here, not taken from their Images/ folder: the CI has neither Airborne nor
+Arial Black and draws the silkscreen with a fallback font.
+Bands and panels are located from the .kicad_sch text boxes, so they follow a panel that moves. The
+other positions (PDF points, board millimetres) are written below: check the badges after a change.
 """
 import argparse
+import importlib.util
 import os
 import re
 import shutil
@@ -23,7 +29,7 @@ from pathlib import Path
 import pymupdf
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-ACCENT = (230, 0, 126)
+ACCENT = (24, 28, 34)          # badges: not a colour of the sheets, and readable on the red boards
 WHITE = (255, 255, 255)
 FONT_DIRS = [Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts", Path("/usr/share/fonts/truetype/dejavu"),
              Path("/Library/Fonts"), Path("/System/Library/Fonts/Supplemental")]
@@ -123,10 +129,13 @@ def pdf_page(pdf, dpi, clip=None):
     return img, px, page
 
 
+PAD = 2.5    # points between a text and the outline drawn around it
+
+
 def words_box(page, x0, y0, x1, y1):
     """Union of the words that sit inside a rectangle (PDF points)."""
     ws = [w for w in page.get_text("words") if w[0] >= x0 and w[2] <= x1 and w[1] >= y0 and w[3] <= y1]
-    return (min(w[0] for w in ws), min(w[1] for w in ws), max(w[2] for w in ws), max(w[3] for w in ws))
+    return (min(w[0] for w in ws) - PAD, min(w[1] for w in ws) - PAD, max(w[2] for w in ws) + PAD, max(w[3] for w in ws) + PAD)
 
 
 def find(page, text, region=None):
@@ -135,34 +144,80 @@ def find(page, text, region=None):
         hits = [h for h in hits if h.x0 >= region[0] and h.y0 >= region[1] and h.x1 <= region[2] and h.y1 <= region[3]]
     if not hits:
         sys.exit(f"text not found: {text!r}")
-    return tuple(hits[0])
+    h = hits[0]
+    return (h.x0 - PAD, h.y0 - PAD, h.x1 + PAD, h.y1 + PAD)
+
+
+def sch_style():
+    path = Path(__file__).resolve().parents[1] / "skills" / "kicad-kibot" / "scripts" / "sch_style.py"
+    spec = importlib.util.spec_from_file_location("sch_style", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Boxes:
+    """Text boxes of a .kicad_sch, in PDF points (the page is exported at scale 1)."""
+
+    def __init__(self, sheet):
+        st = sch_style()
+        src, _ = st.read_sheet(sheet)
+        k = 72 / 25.4
+        self.items = []
+        for b in st.blocks(src, "text_box"):
+            text = st.first(r'^\(text_box "((?:[^"\\]|\\.)*)"', b, "")
+            x, y = (float(v) for v in re.search(r"\(at ([-\d.]+) ([-\d.]+)", b).groups())
+            w, h = (float(v) for v in re.search(r"\n\t\t\(size ([-\d.]+) ([-\d.]+)\)", b).groups())
+            self.items.append((text, (x * k, y * k, (x + w) * k, (y + h) * k)))
+        self.items.sort(key=lambda i: (round(i[1][1]), i[1][0]))
+
+    def all(self, start):
+        hits = [b for s, b in self.items if s.startswith(start)]
+        if not hits:
+            sys.exit(f"no text box starts with {start!r}")
+        return hits
+
+    def box(self, start):
+        return self.all(start)[0]
+
+    def _panel(self, band):
+        below = [b for _, b in self.items if abs(b[1] - band[3]) < 2 and b[0] >= band[0] - 5 and b[2] <= band[2] + 5]
+        return (band[0], band[1], band[2], max([b[3] for b in below] + [band[3]]))
+
+    def panel(self, start):
+        """Header band plus the body glued under it."""
+        return self._panel(self.box(start))
+
+    def panels(self, start):
+        return [self._panel(b) for b in self.all(start)]
 
 
 TITLE_BLOCK = (622, 686, 1163, 813)        # KDT_Template_GIT title block on an A3 page (points)
 
 
-def sheet_function(sch, out):
+def sheet_function(ref, out):
     """[6] Power Supply - Analog Rails: anatomy of a functional sheet."""
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-6.pdf", 120)
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-6.pdf", 120)
+    b = Boxes(ref / "Power Supply - Analog Rails.kicad_sch")
     m = Marks(img)
     m.add(1, px(words_box(page, 400, 30, 800, 115)), "l")
-    m.add(2, px((129.6, 111.6, 756.0, 129.6)), "l")
-    m.add(3, px((129.6, 370.8, 756.0, 388.8)), "l")
+    m.add(2, px(b.box("BOOST")), "l")
+    m.add(3, px(b.box("+5VA PREC")), "l")
     m.add(4, px((129.6, 111.6, 756.0, 680.4)), "br_in", outline=False)
-    m.add(5, px((133.2, 637.8, 439.4, 676.1)), "r")
-    m.add(6, px((766.8, 111.6, 1058.4, 203.3)), "r")
-    m.add(7, [px((766.8, 206.9, 1058.4, 302.9)), px((766.8, 306.5, 1058.4, 405.2))], "r")
-    m.add(8, px((766.8, 408.8, 1058.4, 494.9)), "r")
-    m.add(9, px((766.8, 498.5, 1058.4, 661.0)), "r")
-    m.add(10, px((129.6, 688.8, 619.2, 807.9)), "l")
+    m.add(5, px(b.box("C14 / C15")), "r")
+    m.add(6, px(b.panel("DESCRIPTION")), "r")
+    m.add(7, [px(p) for p in b.panels("DESIGN NOTE")], "r")
+    m.add(8, px(b.panel("LAYOUT NOTE")), "r")
+    m.add(9, px(b.panel("CALC")), "r")
+    m.add(10, px(b.panel("TEST POINTS")), "l")
     m.add(11, px(TITLE_BLOCK), "t", dx=330)
     save_png(m.render(), out / "anat-feuille-fonction.png")
 
 
-def sheet_channels(sch, out):
+def sheet_channels(ref, out):
     """[5] INA241 - Phase Sensing: repeated channels (cropped on the circuit area)."""
     clip = (96, 108.5, 762, 686)
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-5.pdf", 170, clip)
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-5.pdf", 170, clip)
     m = Marks(img)
     m.add(1, px((129.6, 111.6, 540.0, 129.6)), "l")
     m.add(2, px((540.0, 111.6, 756.0, 129.6)), "b")
@@ -175,24 +230,24 @@ def sheet_channels(sch, out):
     save_png(m.render(), out / "anat-voies.png")
 
 
-def panels(sch, out):
+def panels(ref, out):
     """Close-ups of the note panels, readable at full width."""
-    p6 = sch / "OPEN_PHASE-schematic-6.pdf"
+    pdf = ref / "Schematic" / "OPEN_PHASE-schematic-6.pdf"
+    b = Boxes(ref / "Power Supply - Analog Rails.kicad_sch")
     pad = 3
-    for name, pdf, r in [("panneau-description", p6, (766.8, 111.6, 1058.4, 203.3)),
-                         ("panneau-design-note", p6, (766.8, 206.9, 1058.4, 302.9)),
-                         ("panneau-layout-note", p6, (766.8, 408.8, 1058.4, 494.9)),
-                         ("panneau-calculs", p6, (766.8, 498.5, 1058.4, 661.0)),
-                         ("panneau-test-points", p6, (129.6, 688.8, 619.2, 807.9)),
-                         ("encadre-alerte", p6, (133.2, 637.8, 439.4, 676.1))]:
+    for name, r in [("panneau-description", b.panel("DESCRIPTION")), ("panneau-design-note", b.panel("DESIGN NOTE")),
+                    ("panneau-layout-note", b.panel("LAYOUT NOTE")), ("panneau-calculs", b.panel("CALC")),
+                    ("panneau-test-points", b.panel("TEST POINTS")), ("encadre-alerte", b.box("C14 / C15"))]:
         img, _, _ = pdf_page(pdf, 220, (r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad))
         save_png(img, out / f"{name}.png")
+    img, _, _ = pdf_page(pdf, 120)
+    save_png(img, out / "ref-function-sheet.png")
 
 
-def title_block(sch, out):
+def title_block(ref, out):
     """The KDT title block, one badge per field."""
     clip = (TITLE_BLOCK[0] - 22, TITLE_BLOCK[1] - 4, TITLE_BLOCK[2] + 4, TITLE_BLOCK[3] + 4)
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-6.pdf", 260, clip)
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-6.pdf", 260, clip)
     m = Marks(img)
     tb = TITLE_BLOCK
     m.add(1, px((tb[0] + 2, tb[1] + 2, 745, tb[3] - 2)), "tl_in", outline=False)
@@ -205,8 +260,8 @@ def title_block(sch, out):
     save_png(m.render(), out / "anat-cartouche.png")
 
 
-def cover(sch, out):
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-1.pdf", 120)
+def cover(ref, out):
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-1.pdf", 120)
     m = Marks(img)
     m.add(1, px(find(page, "PHASETRACKER", (60, 50, 600, 120))), "r")
     m.add(2, px(find(page, "Variant:", (60, 120, 400, 170))), "r")
@@ -224,10 +279,10 @@ def cover(sch, out):
     save_png(m.render(), out / "anat-garde.png")
 
 
-def block_diagram(sch, out):
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-2.pdf", 120)
+def block_diagram(ref, out):
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-2.pdf", 120)
     m = Marks(img)
-    m.add(1, px((79.2, 111.6, 1137.6, 129.6)), "l")
+    m.add(1, px((79.2, 111.6, 1137.6, 129.6)), "l", outline=False)   # the section titles touch the band
     m.add(2, [px((85.0, 147.4, 209.8, 204.1)), px((255.1, 147.4, 391.2, 204.1)), px((255.1, 238.1, 391.2, 294.8))], "l")
     m.add(3, [px((85.0, 334.5, 209.8, 391.2)), px((255.1, 334.5, 391.2, 391.2)), px((255.1, 425.2, 391.2, 481.9))], "l")
     blue = [(447.9, 147.4, 606.6, 204.1), (652.0, 147.4, 799.4, 204.1), (447.9, 238.1, 606.6, 294.8),
@@ -243,8 +298,8 @@ def block_diagram(sch, out):
     save_png(m.render(), out / "anat-block-diagram.png")
 
 
-def architecture(sch, out):
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-3.pdf", 120)
+def architecture(ref, out):
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-3.pdf", 120)
     m = Marks(img)
     m.add(1, px(words_box(page, 400, 125, 800, 145)), "l")
     m.add(2, px((75.6, 192.2, 262.8, 210.2)), "l")
@@ -260,8 +315,8 @@ def architecture(sch, out):
     save_png(m.render(), out / "anat-architecture.png")
 
 
-def sequencing(sch, out):
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-9.pdf", 120)
+def sequencing(ref, out):
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-9.pdf", 120)
     m = Marks(img)
     m.add(1, px((129.6, 118.8, 428.4, 298.0)), "l")
     m.add(2, px((129.6, 468.0, 872.3, 580.0)), "l")
@@ -272,9 +327,9 @@ def sequencing(sch, out):
     save_png(m.render(), out / "anat-sequencing.png")
 
 
-def revision(sch, out):
+def revision(ref, out):
     """[10] Revision History, top-left corner: the first column is the [Unreleased] section."""
-    img, px, page = pdf_page(sch / "OPEN_PHASE-schematic-10.pdf", 150, (60, 28, 700, 430))
+    img, px, page = pdf_page(ref / "Schematic" / "OPEN_PHASE-schematic-10.pdf", 150, (60, 28, 700, 430))
     m = Marks(img)
     m.add(1, px((133.2, 111.6, 356.4, 129.6)), "l")
     m.add(2, px((133.2, 131.0, 356.4, 428.0)), "l")
@@ -302,51 +357,80 @@ def edge_box(pcb_text):
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def render_board(ref, cache):
-    """Top and bottom raytraced renders (transparent background), cached."""
+VIEWS = {  # 4800 x 5400 px, orthographic, except the tilted view of the header
+    "top": ["--side", "top", "-w", "4800", "-h", "5400", "--zoom", "0.85"],
+    "bottom": ["--side", "bottom", "-w", "4800", "-h", "5400", "--zoom", "0.85"],
+    "angled": ["--side", "top", "-w", "3000", "-h", "3000", "--zoom", "0.6", "--rotate", "-20,10,-10"],
+}
+
+
+def render_board(ref, cache, views=("top", "bottom")):
+    """Raytraced renders of a copy of the board (transparent background), cached by project and view."""
+    pcb = sorted(p for p in ref.glob("*.kicad_pcb") if not p.name.startswith("kibot_"))[0]
+    cache = cache / pcb.stem
     cache.mkdir(parents=True, exist_ok=True)
-    pcbs = sorted(ref.glob("*.kicad_pcb"))
-    pcbs = [p for p in pcbs if not p.name.startswith("kibot_")]
-    pcb = pcbs[0]
-    outs = {s: cache / f"{s}.png" for s in ("top", "bottom")}
-    if all(o.exists() for o in outs.values()):
-        return pcb, outs
-    work = Path(tempfile.mkdtemp(prefix="docimg_"))
-    for f in ref.glob(pcb.stem + ".kicad_*"):
-        shutil.copy2(f, work / f.name)
-    if (ref / "lib" / "3d_models").exists():
-        shutil.copytree(ref / "lib" / "3d_models", work / "lib" / "3d_models")
-    cfg = work / "cfg"
-    user_cfg = Path(os.environ.get("APPDATA", Path.home() / ".config")) / "kicad" / "10.0"
-    if user_cfg.exists():
-        shutil.copytree(user_cfg, cfg / "10.0")
-    env = dict(os.environ, KICAD_CONFIG_HOME=str(cfg))
-    procs = [subprocess.Popen([kicad_cli(), "pcb", "render", "--side", s, "-w", "4800", "-h", "5400", "--zoom", "0.85",
-                               "--quality", "user", "--background", "transparent", "-o", str(o), str(work / pcb.name)],
-                              env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-             for s, o in outs.items()]
-    for p in procs:
-        p.wait()
-    shutil.rmtree(work, ignore_errors=True)
+    outs = {v: cache / f"{v}.png" for v in views}
+    todo = [v for v in views if not outs[v].exists()]
+    if todo:
+        work = Path(tempfile.mkdtemp(prefix="docimg_"))
+        for f in ref.glob(pcb.stem + ".kicad_*"):
+            shutil.copy2(f, work / f.name)
+        if (ref / "lib" / "3d_models").exists():
+            shutil.copytree(ref / "lib" / "3d_models", work / "lib" / "3d_models")
+        cfg = work / "cfg"
+        user_cfg = Path(os.environ.get("APPDATA", Path.home() / ".config")) / "kicad" / "10.0"
+        if user_cfg.exists():
+            shutil.copytree(user_cfg, cfg / "10.0")
+        env = dict(os.environ, KICAD_CONFIG_HOME=str(cfg))
+        for i in range(0, len(todo), 2):  # two at once: a third one does not go faster
+            procs = [subprocess.Popen([kicad_cli(), "pcb", "render", *VIEWS[v], "--quality", "user", "--background",
+                                       "transparent", "-o", str(outs[v]), str(work / pcb.name)],
+                                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+                     for v in todo[i:i + 2]]
+            for p in procs:
+                p.wait()
+        shutil.rmtree(work, ignore_errors=True)
+    missing = [str(o) for o in outs.values() if not o.exists()]
+    if missing:
+        sys.exit(f"no render: {missing}")
     return pcb, outs
 
 
 def calibrate(img, holes, edge, mirror):
     """Pixel = a + s * mm (x mirrored on the bottom view), fitted on the transparent hole centres.
 
-    kicad-cli centres the board outline in the image; the first guess uses that, then each
-    mounting hole is found as the transparent disc in a small window around its guess (a larger
-    window would catch the background beyond the board edge)."""
+    kicad-cli centres the board outline in the image, with a scale that depends on the board size: the
+    first guess is the scale that puts every mounting hole on a transparent disc with its pad around
+    it, then each hole is measured in a small window around its guess (a larger window would catch
+    the background beyond the board edge)."""
     import numpy as np
-    a = np.array(img.getchannel("A"))
+    a = np.array(img.getchannel("A")).astype(int)
     h, w = a.shape
-    s0 = 44.72 * 0.85 * w / 3168
     cx, cy = (edge[0] + edge[2]) / 2, (edge[1] + edge[3]) / 2
+    ring = [(np.cos(i * np.pi / 8), np.sin(i * np.pi / 8)) for i in range(16)]
+
+    def guess(x, y, s):
+        return w / 2 + (-(x - cx) if mirror else (x - cx)) * s, h / 2 + (y - cy) * s
+
+    def score(s):
+        n = 0
+        for x, y in holes:
+            gx, gy = guess(x, y, s)
+            for c, d in ring:
+                for r, clear in ((1.2, True), (2.0, False)):
+                    px, py = round(gx + c * r * s), round(gy + d * r * s)
+                    if 0 <= px < w and 0 <= py < h and (a[py, px] < 10) == clear:
+                        n += 1
+        return n
+    scales = np.arange(20, 120, 0.1)
+    scores = np.array([score(s) for s in scales])
+    if scores.max() < 0.9 * 32 * len(holes):
+        sys.exit(f"mounting holes not found in the render ({scores.max()} of {32 * len(holes)} points)")
+    s0 = scales[scores == scores.max()].mean()
     k = round(2.2 * s0)
     pts = []
     for x, y in holes:
-        gx = round(w / 2 + (-(x - cx) if mirror else (x - cx)) * s0)
-        gy = round(h / 2 + (y - cy) * s0)
+        gx, gy = (round(v) for v in guess(x, y, s0))
         ys, xs = np.nonzero(a[gy - k:gy + k, gx - k:gx + k] < 10)
         pts.append((x, y, gx - k + xs.mean(), gy - k + ys.mean()))
     X = np.array([p[0] for p in pts]) * (-1 if mirror else 1)
@@ -386,6 +470,32 @@ def board_view(render, to_px, crop_mm, width, bg=(232, 236, 241)):
     return img, px
 
 
+def board_side(ref, cache, side):
+    """(render, mm -> px function) of one face."""
+    pcb, renders = render_board(ref, cache, (side,))
+    text = pcb.read_text(encoding="utf-8")
+    img = Image.open(renders[side]).convert("RGBA")
+    return img, calibrate(img, board_holes(text), edge_box(text), mirror=side == "bottom")
+
+
+def header_picture(refs, cache, out, h=760, bg=WHITE):
+    """The three boards side by side, tilted, cropped to their outline."""
+    ims = []
+    for ref in refs:
+        im = Image.open(render_board(ref, cache, ("angled",))[1]["angled"]).convert("RGBA")
+        im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+        ims.append(im)
+    k = [h / im.height for im in ims]
+    ims = [im.resize((round(im.width * f), h), Image.LANCZOS) for im, f in zip(ims, k)]
+    gap = 70
+    sheet = Image.new("RGB", (sum(i.width for i in ims) + gap * (len(ims) + 1), h + 60), bg)
+    x = gap
+    for im in ims:
+        sheet.paste(im, (x, 30), im)
+        x += im.width + gap
+    save_jpg(sheet, out / "cartes-rouges.jpg")
+
+
 def pcb_pictures(ref, cache, out):
     pcb, renders = render_board(ref, cache)
     text = pcb.read_text(encoding="utf-8")
@@ -401,9 +511,9 @@ def pcb_pictures(ref, cache, out):
     m = Marks(img)
     m.add(1, px((116.5, 82.4, 123.7, 98.2)), "l")           # connector frame MOTOR IN
     m.add(2, px((120.3, 83.5, 122.9, 86.2)), "b")           # pin dot U
-    m.add(3, px((119.0, 50.4, 135.6, 73.8)), "t", dx=40)    # J4 pin labels
+    m.add(3, px((119.0, 50.4, 135.6, 70.9)), "t", dx=40)    # J4 pin labels
     m.add(4, px((128.2, 47.5, 135.8, 50.4)), "t")           # TP pill +3.3V
-    m.add(5, px((161.6, 67.8, 175.6, 73.4)), "b")           # BUSY / CONVST medallions
+    m.add(5, px((161.2, 67.8, 175.7, 73.4)), "b")           # BUSY / CONVST medallions
     m.add(6, px((145.4, 76.6, 151.9, 78.8)), "r")           # channel name
     m.add(7, px((145.8, 82.3, 151.2, 83.6)), "r")           # key values
     m.add(8, px((142.85, 74.1, 154.15, 102.0)), "l")        # INA241A4 column band
@@ -436,17 +546,17 @@ def pcb_pictures(ref, cache, out):
 
     img, px = board_view(bot, bpx, (118.2, 46.8, 137.0, 74.8), 1000)
     m = Marks(img)
-    m.add(1, px((121.4, 68.2, 124.0, 70.8)), "b")           # pin 1: square ring
+    m.add(1, px((121.5, 68.2, 123.75, 70.8)), "b")          # pin 1: square ring
     m.add(2, px((119.0, 68.2, 121.4, 70.8)), "b")           # other pins: round ring
     m.add(3, px((129.55, 50.55, 135.4, 52.95)), "l")        # one label band
     m.add(4, px((123.7, 58.1, 132.2, 60.6)), "l")           # two names per row
-    m.add(5, px((128.2, 47.5, 135.8, 50.4)), "t")           # TP pill
+    m.add(5, px((128.2, 47.5, 135.8, 50.4)), "r")           # TP pill
     save_jpg(m.render(), out / "zoom-j4-tp.jpg")
 
     img, px = board_view(bot, bpx, (158.5, 60.5, 177.5, 75.5), 1000)
     m = Marks(img)
     m.add(1, px((169.6, 64.75, 176.2, 67.35)), "l")         # pill around TP2 GND
-    m.add(2, px((161.6, 67.8, 175.6, 73.4)), "b")           # medallions BUSY / CONVST
+    m.add(2, px((161.2, 67.8, 175.7, 73.4)), "b")           # medallions BUSY / CONVST
     m.add(3, px((171.7, 68.35, 173.4, 70.05)), "r")         # the 1.5 mm pad itself
     save_jpg(m.render(), out / "zoom-medaillons.jpg")
 
@@ -459,10 +569,64 @@ def pcb_pictures(ref, cache, out):
 
     img, px = board_view(bot, bpx, (142.0, 73.5, 155.0, 87.2), 900)
     m = Marks(img)
-    m.add(1, px((142.85, 74.1, 154.15, 77.4)), "t")
+    m.add(1, px((142.85, 74.1, 154.15, 76.55)), "r")
     m.add(2, px((145.4, 76.6, 151.9, 78.8)), "r")
     m.add(3, px((145.8, 82.3, 151.2, 83.6)), "b")
     save_jpg(m.render(), out / "zoom-voie.jpg")
+
+
+def sensor_pictures(temp, weight, cache, out):
+    """Silkscreen elements that OPEN_PHASE does not have: OPEN_TEMP both sides, OPEN_WEIGHT wiring box."""
+    top, tpx = board_side(temp, cache, "top")
+    bot, bpx = board_side(temp, cache, "bottom")
+    whole = (119.6, 64.6, 192.2, 115.0)
+
+    img, px = board_view(top, tpx, whole, 1600)
+    m = Marks(img)
+    m.add(1, px((173.5, 72.9, 187.5, 80.8)), "r")           # board name
+    m.add(2, px((170.5, 82.5, 187.5, 91.9)), "r")           # table of values
+    m.add(3, [px((130.0, 93.9, 136.7, 96.0)), px((175.4, 93.9, 182.1, 96.0)), px((132.0, 98.5, 137.6, 100.6)),
+              px((146.2, 98.5, 151.8, 100.6)), px((160.2, 98.5, 165.8, 100.6)), px((175.0, 98.5, 180.6, 100.6))], "l")
+    m.add(4, px((167.6, 77.0, 173.2, 82.1)), "l")           # rail labels, turned
+    m.add(5, px((152.0, 66.0, 166.0, 69.1)), "b")           # gold frame
+    save_jpg(m.render(), out / "anat-pcb2-dessus.jpg")
+
+    img, px = board_view(bot, bpx, whole, 1600)
+    m = Marks(img)
+    m.add(1, px((127.9, 108.3, 184.1, 110.4)), "t")         # one cell per connector
+    m.add(2, px((174.2, 92.7, 186.2, 99.9)), "r")           # information box
+    m.add(3, [px((151.7, 77.4, 160.0, 87.2)), px((165.3, 74.1, 172.9, 86.4))], "l")   # columns of TP pills
+    m.add(4, px((134.5, 70.4, 147.2, 85.4)), "r")           # pin labels on both sides of the header
+    m.add(5, px((161.5, 92.0, 166.7, 96.3)), "r")           # medallion
+    m.add(6, [px((173.4, 71.8, 185.7, 84.2)), px((127.9, 88.4, 136.5, 97.2))], "b")   # logos, apart
+    save_jpg(m.render(), out / "anat-pcb2-dessous.jpg")
+
+    img, px = board_view(top, tpx, (168.6, 71.9, 189.0, 93.0), 1000)
+    m = Marks(img)
+    m.add(1, px((174.0, 73.4, 187.0, 75.7)), "l")
+    m.add(2, px((173.8, 76.0, 187.2, 80.5)), "l")
+    m.add(3, px((170.6, 82.5, 187.4, 84.6)), "t")
+    m.add(4, px((170.6, 84.7, 176.7, 91.8)), "l")
+    m.add(5, px((176.7, 84.7, 187.4, 91.8)), "b")
+    save_jpg(m.render(), out / "zoom-nom-valeurs.jpg")
+
+    img, px = board_view(bot, bpx, (162.2, 91.6, 187.4, 111.6), 1000)
+    m = Marks(img)
+    m.add(1, px((174.4, 92.8, 186.0, 95.0)), "r")
+    m.add(2, px((174.4, 95.2, 186.0, 99.7)), "r")
+    m.add(3, px((177.4, 108.3, 184.0, 110.4)), "t")
+    m.add(4, px((176.6, 107.9, 177.7, 110.8)), "t")
+    save_jpg(m.render(), out / "zoom-encadre-bande.jpg")
+
+    bot, bpx = board_side(weight, cache, "bottom")
+    img, px = board_view(bot, bpx, (152.0, 71.3, 172.2, 96.4), 900)
+    m = Marks(img)
+    m.add(1, px((160.6, 82.4, 171.3, 84.8)), "r")
+    m.add(2, px((167.5, 85.2, 170.6, 95.2)), "r", dx=-6)
+    m.add(3, px((161.3, 85.2, 167.1, 95.2)), "r")
+    m.add(4, [px((158.4, 72.0, 164.2, 78.4)), px((152.8, 72.0, 158.2, 78.4))], "l")
+    m.add(5, px((156.5, 78.6, 162.9, 80.8)), "r")
+    save_jpg(m.render(), out / "zoom-cablage.jpg")
 
 
 # ---------------------------------------------------------------- palette and demo pages
@@ -478,10 +642,12 @@ SCH_PALETTE = [
     ("LEGEND · DOCUMENT INDEX", (70, 70, 70), None, "70 70 70"),
 ]
 NET_PALETTE = [
-    ("+3.3V", (255, 220, 0)), ("+6V", (255, 140, 0)), ("+5VA", (230, 50, 50)), ("+2.5VA", (40, 200, 90)),
-    ("GND", (60, 120, 230)), ("GND1", (150, 80, 230)),
-    ("IN-U", (255, 110, 200)), ("OUT-U", (180, 40, 130)), ("IN-V", (0, 220, 230)), ("OUT-V", (0, 135, 150)),
-    ("IN-W", (180, 240, 80)), ("OUT-W", (105, 155, 35)), ("IN-B", (255, 190, 140)), ("OUT-B", (195, 115, 65)),
+    [("+3.3V", (255, 220, 0)), ("+6V", (255, 140, 0)), ("+5VA", (230, 50, 50)), ("+3.0VA", (0, 190, 160)),
+     ("+2.5VA", (40, 200, 90)), ("GND", None)],
+    [("entrée hôte", (190, 150, 255)), ("après filtre", (170, 240, 70)), ("excitation", (235, 70, 200)),
+     ("GND1 isolée", (150, 80, 230))],
+    [("IN-1", (255, 110, 200)), ("OUT-1", (180, 40, 130)), ("IN-2", (0, 220, 230)), ("OUT-2", (0, 135, 150)),
+     ("IN-3", (180, 240, 80)), ("OUT-3", (105, 155, 35)), ("IN-4", (255, 190, 140)), ("OUT-4", (195, 115, 65))],
 ]
 
 
@@ -501,15 +667,19 @@ def palettes(out):
         y += row + gap
     save_png(img, out / "palette-schema.png")
 
-    cols, cw, ch = 7, 190, 112
-    rows = (len(NET_PALETTE) + cols - 1) // cols
-    img = Image.new("RGB", (40 + cols * cw, 40 + rows * ch), WHITE)
+    cw, ch = 180, 112
+    img = Image.new("RGB", (40 + max(map(len, NET_PALETTE)) * cw, 30 + len(NET_PALETTE) * ch), WHITE)
     d = ImageDraw.Draw(img)
-    for i, (name, c) in enumerate(NET_PALETTE):
-        x, y = 20 + (i % cols) * cw, 20 + (i // cols) * ch
-        d.rounded_rectangle([x, y, x + cw - 16, y + 56], radius=8, fill=c)
-        d.text((x + 4, y + 64), name, fill=(0, 0, 0), font=font(22), anchor="lt")
-        d.text((x + 4, y + 90), " ".join(map(str, c)), fill=(90, 90, 90), font=font(17, bold=False), anchor="lt")
+    for r, line in enumerate(NET_PALETTE):
+        for i, (name, c) in enumerate(line):
+            x, y = 20 + i * cw, 20 + r * ch
+            if c:
+                d.rounded_rectangle([x, y, x + cw - 16, y + 56], radius=8, fill=c)
+            else:
+                d.rounded_rectangle([x, y, x + cw - 16, y + 56], radius=8, outline=(120, 120, 120), width=2)
+            d.text((x + 4, y + 64), name, fill=(0, 0, 0), font=font(22), anchor="lt")
+            d.text((x + 4, y + 90), " ".join(map(str, c)) if c else "couleur de couche", fill=(90, 90, 90),
+                   font=font(17, bold=False), anchor="lt")
     save_png(img, out / "palette-nets.png")
 
 
@@ -549,7 +719,9 @@ def demo_pages(demo, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ref", type=Path, required=True, help="OPEN_PHASE folder (Schematic/*.pdf made by its CI, .kicad_pcb)")
+    ap.add_argument("--phase", type=Path, help="OPEN_PHASE folder (Schematic/*.pdf made by its CI, sheets, board)")
+    ap.add_argument("--temp", type=Path, help="OPEN_TEMP folder (board)")
+    ap.add_argument("--weight", type=Path, help="OPEN_WEIGHT folder (board)")
     ap.add_argument("--demo", type=Path, help="project freshly made by new_project.py (for squelette-pages.png)")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "docs" / "images")
     ap.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "kicad-kibot-docimg")
@@ -557,15 +729,21 @@ def main():
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     only = set(a.only.split(",")) if a.only else {"sheets", "pcb", "palette", "demo"}
-    sch = a.ref / "Schematic"
+    need = {"sheets": ("phase",), "pcb": ("phase", "temp", "weight"), "palette": (), "demo": ("demo",)}
+    for part in sorted(only):
+        for arg in need[part]:
+            if not getattr(a, arg):
+                sys.exit(f"--{arg} is needed for the part {part!r} (or leave it out with --only)")
     if "sheets" in only:
         for fn in (sheet_function, sheet_channels, panels, title_block, cover, block_diagram, architecture, sequencing, revision):
-            fn(sch, a.out)
+            fn(a.phase, a.out)
     if "palette" in only:
         palettes(a.out)
     if "pcb" in only:
-        pcb_pictures(a.ref, a.cache, a.out)
-    if "demo" in only and a.demo:
+        header_picture((a.phase, a.weight, a.temp), a.cache, a.out)
+        pcb_pictures(a.phase, a.cache, a.out)
+        sensor_pictures(a.temp, a.weight, a.cache, a.out)
+    if "demo" in only:
         demo_pages(a.demo, a.out)
 
 

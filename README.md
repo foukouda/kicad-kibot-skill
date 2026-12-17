@@ -7,10 +7,15 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/Licence-MIT-blue"></a>
-  <img alt="KiCad 10" src="https://img.shields.io/badge/KiCad-10-brightgreen">
-  <img alt="KiBot v2_dk10" src="https://img.shields.io/badge/KiBot-v2__dk10-orange">
-  <img alt="Skill Claude Code" src="https://img.shields.io/badge/Claude%20Code-skill-8A2BE2">
+  <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/Licence-MIT-A0141C"></a>
+  <img alt="KiCad 10" src="https://img.shields.io/badge/KiCad-10-A0141C">
+  <img alt="KiBot v2_dk10" src="https://img.shields.io/badge/KiBot-v2__dk10-A0141C">
+  <img alt="Skill Claude Code" src="https://img.shields.io/badge/Claude%20Code-skill-A0141C">
+</p>
+
+<p align="center">
+  <img alt="Trois cartes au style maison : vernis rouge, sérigraphie blanche" src="docs/images/cartes-rouges.jpg" width="100%">
+  <br><sub>Trois cartes faites avec ce standard (exemples) : vernis rouge, sérigraphie blanche, cuivre GND doré à nu autour de la carte.</sub>
 </p>
 
 <p align="center">
@@ -91,7 +96,7 @@ Ce que le skill ne fait **pas** :
 | [uv](https://docs.astral.sh/uv/) (`uvx`) | — | le serveur MCP `kicad-mcp-pro` déclaré dans `.mcp.json` | non |
 | PyYAML | — | valider les formulaires d'issues après une modification | non |
 | ffmpeg | — | l'animation 3D du README | non |
-| Polices Airborne et Arial Black | — | créer ou modifier les textes en réserve du PCB (la CI n'en a pas besoin, voir [Les polices](#les-polices)) | pour la sérigraphie maison |
+| Polices Airborne et Arial Black | — | créer les textes en réserve du PCB, tracer les Gerbers de commande et faire les rendus 3D (la CI ne les a pas, voir [Les polices](#les-polices)) | pour la sérigraphie maison |
 
 **Où les scripts trouvent `kicad-cli`**, dans cet ordre : la variable `KICAD_CLI`, le `PATH`,
 `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`, `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`,
@@ -205,12 +210,13 @@ sur chaque projet.
    que de faire confiance à un `SaveBoard` complet.
 6. **Le README.md d'un projet est généré** par KiBot depuis `kibot_resources/templates/readme.txt` :
    modifier le gabarit. Chaque chiffre de la doc est vérifié dans la netlist, avec son niveau de preuve.
-7. **Les notes du schéma sont en français** et disent *pourquoi* : en relisant la feuille, on doit
-   comprendre chaque choix.
+7. **Les notes du schéma disent *pourquoi*** : en relisant la feuille, on doit comprendre chaque
+   choix. Une seule langue par carte : français par défaut, ou anglais simplifié (ASD-STE100).
 8. **« push sur github » = `dev` puis `main`** en avance rapide. Jamais de force push, jamais de tag
    sans demande (un tag `X.Y.Z` déclenche une release). `git pull` après chaque passage de la CI.
 9. **Pas de texte nu** : sur le PCB comme sur le schéma, chaque inscription a une forme dessinée
-   (bandeau, pastille, texte en réserve), pas un texte posé à côté.
+   (bandeau, pastille, texte en réserve), pas un texte posé à côté. Un nouvel élément copie une
+   forme existante. Les rendus et animations sont dans les vraies couleurs de la carte.
 10. **Ne pas reproposer ce qui a été refusé.** Une proposition refusée ne revient pas sans demande
     précise. En particulier, pas de via stitching GND sans demande (où, quelle densité).
 
@@ -339,7 +345,8 @@ Chaque élément de ces pages est expliqué, image par image, dans [Le style du 
 ### La carte vide
 
 - 4 couches de cuivre (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`), stackup JLCPCB 4 couches (FR4 7628, 1,6 mm).
-- Vernis blanc opaque personnalisé `#F4F4F0F5` et sérigraphie noire.
+- **Vernis rouge personnalisé `#A0141CF0` et sérigraphie blanche** sur les deux faces, aussi dans les notes de fabrication.
+- Couleurs des rails déjà posées et visibles sur tout le cuivre (voir [Les couleurs](#les-couleurs)).
 - Les couches de documentation du template KDT : `TitlePage`, `F.DNP` / `B.DNP`, `DrillMap`,
   `F.TestPoint` / `B.TestPoint`, `F.AssemblyText` / `B.AssemblyText`, `F.Dimensions` /
   `B.Dimensions`, `F.TestPointList` / `B.TestPointList`.
@@ -404,7 +411,8 @@ Le standard est le même partout ; ce tableau dit où se règle ce qui change d'
 | Feuille fonctionnelle en plus | La créer sous Project Architecture, puis `sch_style.py scaffold` pour la colonne de notes et le panneau TEST POINTS |
 | Fabricant et règles | `--fab` (les fichiers de `assets/dru/`), ou un nouveau `.kicad_dru` (voir [Ajouter un fabricant](#ajouter-un-fabricant)) |
 | Nombre de couches, épaisseur, stackup | *Configuration de la carte → Couches physiques* dans KiCad. `--fab` ne change que les règles, pas le stackup du squelette (4 couches) |
-| Couleur du vernis et de la sérigraphie | Stackup du `.kicad_pcb` (blanc `#F4F4F0F5` et noir par défaut), à confirmer pour chaque carte ; garder les noms de couleur de `kibot_globals.yaml` en accord |
+| Couleur du vernis et de la sérigraphie | Rouge `#A0141CF0` et blanc par défaut. Pour une autre couleur, changer ensemble le stackup du `.kicad_pcb`, les noms de couleur de `kibot_globals.yaml` et `FABRICATION_NOTES` |
+| Langue des notes du schéma | Français par défaut ; `sch_style.py scaffold --lang en` pour une carte en anglais. Une seule langue par carte |
 | Voies répétées (canaux, phases, entrées) | `sch_style.py tab --label "<VOIE>"` pour l'onglet de chaque voie |
 | Couleurs des nets | `.kicad_pro` → `net_settings.net_colors` ; un nouveau rail prend une teinte libre et la garde (voir [Les couleurs](#les-couleurs)) |
 | Logos | Cartouche : `Templates/KDT_Template_GIT.kicad_wks`, dans l'éditeur de cadres de KiCad (image bitmap seulement). En-tête du README : `Logos/LOGO.svg`. Page HTML des résultats KiBot : `Logos/LOGO.png` |
@@ -461,7 +469,7 @@ Le reste se fait à la main, en suivant [`modifications-sures.md`](skills/kicad-
 |---|---|---|
 | `.github/workflows/ci.yaml` | overlay | CI KiBot KiCad 10 (détail dans [La CI KiBot](#la-ci-kibot)) |
 | `kibot_yaml/kibot_main.yaml` | overlay | Sorties KiBot et `definitions:` remplies (tableau ci-dessous) |
-| `kibot_yaml/kibot_globals.yaml` | overlay | Couleurs de vernis et de sérigraphie nommées (`white` / `black`) pour les notes de fabrication, filtres d'avertissements KiBot |
+| `kibot_yaml/kibot_globals.yaml` | overlay | Couleurs de vernis et de sérigraphie nommées (`red` / `white`) pour les notes de fabrication, filtres d'avertissements KiBot |
 | `kibot_yaml/kibot_pre_set_text_variables.yaml` | overlay | Variables de texte écrites par la CI, avec la marche à suivre pour ajouter une colonne de version à la page Revision History après un tag |
 | `kibot_yaml/` (autres fichiers) | KDT | Le reste de la configuration KiBot du template |
 | `kibot_resources/scripts/get_changelog.py` | overlay | Lit le `CHANGELOG.md` en UTF-8 et accepte `## [Unreleased]` sans date (sinon la page Revision History reste vide) |
@@ -547,7 +555,7 @@ git config --local include.path ../.gitconfig
 
 1. En-tête centré : logo (`Logos/LOGO.svg`), titre `${PROJECT_NAME} – ${BOARD_NAME}`, phrase (`--tagline`), nom de la
    société (`--company`) lié à son site (`--website`), badges CI / licence / KiCad 10 / statut,
-   rendus 3D en biais (dessus et dessous), animation 3D (en commentaire tant qu'elle n'existe pas).
+   rendus 3D en biais (dessus et dessous), animation 3D (en commentaire tant qu'elle n'existe pas), dans les vraies couleurs de la carte.
 2. **OVERVIEW** : ce que fait la carte, où elle se place dans le système.
 3. **STATUS** : tableau zone / état, comptes ERC/DRC.
 4. **SPECIFICATIONS** : électriques, budget de puissance, physiques (les dimensions viennent de KiBot).
@@ -649,6 +657,8 @@ La variante se choisit avec `kibot_variant` dans `ci.yaml`.
 - La CI ajoute un commit « Update Outputs » sur chaque branche : **`git pull` avant de retoucher
   le projet**.
 - Ne jamais modifier les sorties générées à la main.
+- **Ne pas commander avec les Gerbers de la CI** si la sérigraphie utilise Airborne ou Arial Black :
+  la CI n'a pas ces polices et redessine les textes avec une autre (voir [Les polices](#les-polices)).
 - En cas d'erreur KiBot : télécharger l'artefact `log_file`, lire `kibot_run.log` et simplifier
   l'élément en cause.
 
@@ -826,7 +836,8 @@ touchent jamais au fichier d'entrée, sauf avec `--in-place` ; elles gardent les
 - les polices sont Arial ou Times New Roman ;
 - les bandeaux (text_box de 6,35 mm de haut) sont en majuscules ;
 - sur une feuille fonctionnelle, les cinq panneaux existent : DESCRIPTION, DESIGN NOTE,
-  LAYOUT NOTE, CALCULS & BUDGET, TEST POINTS.
+  LAYOUT NOTE, CALCULS & BUDGET (ou CALCULATIONS & BUDGET), TEST POINTS ;
+- les feuilles contrôlées ensemble sont toutes dans la même langue.
 
 Les pages de documentation (nom contenant `block diagram`, `project architecture`,
 `power - sequencing`, `revision history`, et la page de garde) ne demandent pas les cinq panneaux.
@@ -837,7 +848,8 @@ Les pages de documentation (nom contenant `block diagram`, `project architecture
 |---|---|---|
 | `-o SORTIE` / `--in-place` | l'un des deux obligatoire | Fichier écrit |
 | `--x`, `--y`, `--w` | 270.51, 39.37, 102.87 | Position et largeur de la colonne de notes (mm) |
-| `--topic` | `SUJET` | Suffixe du bandeau `DESIGN NOTE · SUJET` |
+| `--topic` | `SUJET` (`TOPIC` en anglais) | Suffixe du bandeau `DESIGN NOTE · SUJET` |
+| `--lang` | `fr` | Langue des bandeaux et des textes à remplir : `fr` ou `en` |
 | `--block "…"` | — | Ajoute aussi un bandeau rouge de bloc sur toute la largeur de la zone des circuits |
 | `--frame` | — | Ajoute aussi le cadre gris de la zone des circuits |
 | `--no-tp` | — | Ne pose pas le panneau TEST POINTS |
@@ -925,9 +937,11 @@ circuit dessiné.
 
 > **Comment lire les images de cette partie.** Elles sont tirées d'une carte terminée, prise comme
 > exemple, pour montrer chaque élément rempli. Ce qui compte est l'élément et son rôle, pas le
-> circuit de l'exemple. Chaque élément expliqué porte une **pastille rose numérotée** (et un cadre
-> rose quand il faut le délimiter) ; le tableau sous l'image dit ce qu'est l'élément et à quoi il
-> sert. Les images sont refaites par [`tools/make_doc_images.py`](#refaire-les-images-du-readme).
+> circuit de l'exemple. Chaque élément expliqué porte une **pastille noire numérotée** (et un cadre
+> noir quand il faut le délimiter) ; le tableau sous l'image dit ce qu'est l'élément et à quoi il
+> sert. La carte d'exemple a ses notes en anglais ; les noms français des bandeaux sont dans
+> [Les deux langues](#les-deux-langues). Les images sont refaites par
+> [`tools/make_doc_images.py`](#refaire-les-images-du-readme).
 
 ### La grammaire commune
 
@@ -942,6 +956,26 @@ circuit dessiné.
 | Police | Arial pour tout le contenu, Times New Roman réservé aux titres du template KDT |
 | Séparateur dans un titre | `   ·   ` (trois espaces, point médian, trois espaces) |
 
+### Les deux langues
+
+Une carte est entièrement en français (par défaut) ou entièrement en anglais simplifié ASD-STE100.
+`sch_style.py audit` accepte les deux et signale un mélange. Passer une carte d'une langue à l'autre
+est un changement à part, montré avant/après : la longueur des textes change, donc la hauteur des
+panneaux aussi.
+
+| Français | Anglais |
+|---|---|
+| `DESCRIPTION`, `DESIGN NOTE · SUJET`, `LAYOUT NOTE`, `TEST POINTS` | les mêmes, sujet en anglais |
+| `CALCULS & BUDGET` | `CALCULATIONS & BUDGET` |
+| `SCHÉMA BLOC   ·   …` | `BLOCK DIAGRAM   ·   …` |
+| `SPÉCIFICATIONS CIBLES` | `TARGET SPECIFICATIONS` |
+| `SÉQUENCE DES RAILS` | `RAIL SEQUENCE` |
+| `DESIGN NOTE · SEUILS DE DÉMARRAGE` | `DESIGN NOTE · START-UP THRESHOLDS` |
+| `CHRONOLOGIE DU DÉMARRAGE (ÉCHELLE LOG)` | `START-UP TIMELINE (LOG SCALE)` |
+| `SÉQUENCE CÔTÉ HÔTE (RECOMMANDÉE)` | `HOST SEQUENCE (RECOMMENDED)` |
+
+La page Project Architecture et les cartes de la page de garde sont en anglais dans les deux cas.
+
 ### La palette
 
 | Rôle | Bandeau (RGB) | Bandeau (hex) | Corps (RGB) |
@@ -954,10 +988,14 @@ circuit dessiné.
 | TEST POINTS | `106 27 154` | `#6A1B9A` | `243 232 246`, texte `110 90 120` |
 | SÉQUENCE CÔTÉ HÔTE (Power - Sequencing) | `55 71 79` | `#37474F` | `236 239 241` |
 | LEGEND, DOCUMENT INDEX | `70 70 70` | `#464646` | — |
+| Ligne d'en-tête d'un tableau, numéros de broches | — | — | `235 235 235` |
 
 Autres couleurs : cadre de la zone des circuits `200 200 200` trait 1 ; légende grise sous une voie
 `105 105 105` ; encadré d'alerte à contour rouge `255 0 0` trait 0.8 sur fond blanc, posé à côté du
 composant concerné. `sch_style.py palette` imprime la liste complète.
+
+Le rouge des titres et des bandeaux (`162 22 34`) et celui du vernis (`#A0141CF0`, soit 160 20 28)
+sont la même couleur d'identité. Le rouge vif `255 0 0` ne sert qu'aux alertes.
 
 <p align="center">
   <img alt="Palette du schéma : bandeaux et corps de panneau" src="docs/images/palette-schema.png" width="80%">
@@ -1035,8 +1073,8 @@ chaque voie reçoit les mêmes repères, au même endroit. Exemple recadré sur 
 
 ### Ce qu'on écrit dans les panneaux
 
-Les notes sont **en français** et disent *pourquoi* le circuit est ainsi. Les panneaux ci-dessous
-viennent de la feuille d'exemple, à taille lisible.
+Les notes disent *pourquoi* le circuit est ainsi, dans la langue de la carte. Les panneaux ci-dessous
+viennent de la feuille d'exemple (en anglais), à taille lisible.
 
 **DESCRIPTION** : ce que fait la feuille, la chaîne complète (`entrée → étage 1 → étage 2 →
 sorties`), les sorties et où elles vont, les simulations liées.
@@ -1164,7 +1202,7 @@ familles dont elle a besoin.
 | 1 | **Phrase d'aide** | Gris italique sous le titre : « Sheet hierarchy and signal flow. Click a block or its page number to open the sheet. » |
 | 2 | **Bandeau de catégorie** | Une colonne par catégorie, bandeau de 66,04 mm : connecteurs `74 155 203`, front-end analogique `21 128 61`, fonction principale `111 84 181`, alimentation `176 64 102`, mécanique et interface hôte `120 120 120`. |
 | 3 | **Feuille hiérarchique** | Le nom de la feuille au-dessus, un résumé de 4 à 6 lignes dedans. Dans le PDF, un clic ouvre la page ; dans KiCad, un double-clic entre dans la feuille. |
-| 4 | **`Page N`** | En bas à droite du bloc : renvoie à la page du PDF. |
+| 4 | **`Page N`** | En bas à droite du bloc, en brun `100 70 50` : renvoie à la page du PDF. |
 | 5 | **Conducteurs de puissance** | Orange épais, avec ce qui y passe. |
 | 6 | **Rails** | Magenta, avec le nom du rail et la broche qui le reçoit. |
 | 7 | **Signaux analogiques** | Verts, avec leur nombre et leur nature. |
@@ -1223,18 +1261,77 @@ version taguée, ses entrées passent dans la section `[X.Y.Z]` du `CHANGELOG.md
 
 ## Le style du PCB
 
-Résumé de [`pcb-style.md`](skills/kicad-kibot/references/pcb-style.md).
+Résumé de [`pcb-style.md`](skills/kicad-kibot/references/pcb-style.md), qui donne toutes les cotes.
 
 **Principe : pas de texte nu.** Chaque inscription a une forme dessinée (bandeau, pastille,
-cartouche) avec le texte **en réserve** (évidé) dedans. La proposition se fait en rendu 3D recadré
-avant d'écrire.
+cartouche) avec le texte **en réserve** (évidé) dedans. Un nouvel élément copie une forme existante,
+il n'en invente pas une. La proposition se fait en rendu 3D recadré avant d'écrire.
 
-Les vues ci-dessous sont des rendus `kicad-cli` d'une carte terminée, prise comme exemple (vernis
-blanc, sérigraphie noire). Chaque élément s'applique à toute carte qui en a l'usage : un connecteur
-de puissance, un connecteur à broches, des points de test, plusieurs versions de montage… Même
-lecture que pour le schéma : une pastille rose par élément, expliqué dans le tableau.
+Les vues ci-dessous sont des rendus `kicad-cli` de trois cartes terminées, prises comme exemples,
+dans leurs vraies couleurs : vernis rouge, sérigraphie blanche. Chaque élément s'applique à toute
+carte qui en a l'usage. Même lecture que pour le schéma : une pastille noire par élément, expliqué
+dans le tableau.
 
-### La face du dessous, élément par élément
+### Les couleurs
+
+| Élément | Valeur | Où la régler |
+|---|---|---|
+| Vernis, deux faces | **rouge `#A0141CF0`** | Stackup du `.kicad_pcb` (`F.Mask`, `B.Mask`) |
+| Sérigraphie, deux faces | **blanche (`White`)** | Stackup du `.kicad_pcb` (`F.SilkS`, `B.SilkS`) |
+| Noms dans les notes de fabrication | `red` / `white` | `kibot_yaml/kibot_globals.yaml` et `FABRICATION_NOTES` du `.kicad_pro` |
+| Cuivre à nu | doré (ENIG) | Finition du stackup |
+
+- Un projet neuf a déjà ces couleurs. Une autre couleur reste possible : changer alors ces quatre
+  endroits ensemble.
+- Ne pas prendre le préréglage KiCad « Red » : il est translucide et rend **orange** sur le cuivre.
+- Les Gerbers ne portent pas la couleur : **choisir « Red » dans le formulaire de commande** du fabricant.
+- Rendus 3D et animations : les mêmes couleurs que la carte, sans copie recolorée.
+
+**Couleurs des nets** (`.kicad_pro` → `net_settings.net_colors`) : elles servent à lire le routage à
+l'écran. Pour les voir sur tout le cuivre, `.kicad_prl` → `net_color_mode: 2`. Le squelette a déjà ce
+réglage et les couleurs de `+2.5VA`, `+3.0VA`, `+3.3V`, `+5VA` et `+6V` ; une couleur posée sur un net
+absent de la carte n'a aucun effet.
+
+| Net (rôle) | RGB | Net (rôle) | RGB |
+|---|---|---|---|
+| `+3.3V` (logique) | 255 220 0 (jaune) | Entrée hôte avant filtre | 190 150 255 (lilas) |
+| `+6V` (rail intermédiaire) | 255 140 0 (orange) | Après ferrite ou filtre | 170 240 70 (anis) |
+| `+5VA` (analogique) | 230 50 50 (rouge) | Excitation de capteur | 235 70 200 (magenta) |
+| `+3.0VA` (analogique) | 0 190 160 (turquoise) | `GND1` (masse isolée) | 150 80 230 (violet) |
+| `+2.5VA` (référence) | 40 200 90 (vert) | **`GND`** | **sans couleur** |
+
+- **`GND` garde la couleur de sa couche** : coloré, il rend toutes les couches identiques à l'écran.
+- **Une teinte franchement différente par rail**, même pour des rails en série. Les signaux restent
+  sans couleur.
+- Exception : les deux côtés d'une même ligne de puissance (avant / après un shunt) vont par paire,
+  entrée claire / sortie foncée (troisième rangée de l'image).
+
+<p align="center">
+  <img alt="Couleurs des nets" src="docs/images/palette-nets.png" width="90%">
+  <br><sub>Les couleurs des nets dans l'éditeur de PCB. Elles ne sont pas imprimées sur la carte.</sub>
+</p>
+
+### Les polices
+
+| Usage | Police | Taille |
+|---|---|---|
+| Nom de la carte | **Airborne**, en réserve | 1,6 mm |
+| Titres de cartouche, en-têtes et repères de tableau, étiquettes de rail | **Airborne** | 1,0 mm (0,8 mm avec les règles `pcbway-6l-2oz`) |
+| Noms de broches, de TP, de bloc, de connecteur ; valeurs d'un tableau | **Arial Black** | 1,0 mm |
+| Texte avec minuscules ou unités (`mV/A`, `kΩ`, `nF`) | **Arial Black** (Airborne n'a pas de minuscules : « mV » se lirait « MV ») | 1,0 mm |
+
+La taille minimale vient du `.kicad_dru` de la carte : 1,0 mm avec les règles JLCPCB.
+
+Tout texte en police de contour porte un `render_cache` : les éléments sont créés dans une carte de
+travail, enregistrés avec le Python de KiCad, puis seuls ces blocs sont recollés par uuid dans le
+fichier d'origine.
+
+> **La CI redessine ces textes avec une police de remplacement**, même avec le `render_cache`, dans
+> les rendus 3D **et dans les Gerbers** : un titre peut en sortir rogné. Pour commander, tracer les
+> Gerbers **en local**, sur une machine qui a les deux polices, et regarder la sérigraphie avant
+> l'envoi. Faire aussi en local les images 3D du README.
+
+### Carte de puissance : la face du dessous
 
 <p align="center">
   <img alt="Face du dessous annotée (exemple)" src="docs/images/anat-pcb-dessous.jpg" width="85%">
@@ -1246,14 +1343,14 @@ lecture que pour le schéma : une pastille rose par élément, expliqué dans le
 | 2 | **Pastille de broche** | Un rond par broche, aligné sur la broche du connecteur : l'ordre des broches ou la polarité (`+` / `−`) se lit sur la carte. |
 | 3 | **Étiquettes de broches d'un connecteur** | Un anneau autour de chaque pastille, le nom du signal en réserve dans un bandeau. Sur la face où l'on câble, pour être lisibles pendant le câblage. |
 | 4 | **Pilule de point de test** | La pastille et le nom de son net dans la même forme : on pose la sonde sans chercher. |
-| 5 | **Médaillons** | Quand la place manque à droite de la pastille, l'étiquette passe dessous, reliée par un col. Deux signaux liés restent côte à côte. |
+| 5 | **Médaillons** | Quand la place manque à côté de la pastille, l'étiquette passe dessous, reliée par un col. Deux signaux liés restent côte à côte. |
 | 6 | **Nom de voie** | Au-dessus de chaque voie répétée : quelle voie on mesure ou commande. |
-| 7 | **Valeurs clés** | Sous les composants qui fixent la mesure (diviseur, gain) : on vérifie le montage sans le schéma. |
+| 7 | **Valeurs clés** | À côté des composants qui fixent la mesure (diviseur, gain) : on vérifie le montage sans le schéma. |
 | 8 | **Bande de colonne** | Titre d'une rangée de circuits identiques, avec la version montée. |
-| 9 | **Logos** | Logo maison et logo open source hardware, côte à côte, en sérigraphie du dessous. |
+| 9 | **Logos** | Logo maison et logo open source hardware en sérigraphie du dessous, côte à côte quand la place existe. |
 | 10 | **Bande dorée** | Cuivre GND laissé à nu (vernis ouvert), bordé d'une rangée de vias, autour d'une zone sensible. La sérigraphie ne doit jamais la toucher. |
 
-### La face du dessus, élément par élément
+### Carte de puissance : la face du dessus
 
 <p align="center">
   <img alt="Face du dessus annotée (exemple)" src="docs/images/anat-pcb-dessus.jpg" width="85%">
@@ -1265,63 +1362,92 @@ lecture que pour le schéma : une pastille rose par élément, expliqué dans le
 | 2 | **Étiquettes de rail à côté des LED** | Chaque LED témoin dit quel rail elle surveille. |
 | 3 | **Bloc titré** | Titre en réserve au-dessus d'un groupe de composants, lettre de voie devant chaque rangée. |
 | 4 | **Bloc encadré** | Cadre et titre autour d'une fonction, sous-titre sous chaque chaîne qu'elle contient. |
-| 5 | **Broche 1 d'un connecteur sans détrompeur** | Anneau carré (les autres sont ronds) : le seul repère du sens. |
+| 5 | **Broche 1 d'un connecteur sans détrompeur** | Pastille carrée (les autres sont rondes) : le seul repère du sens. |
 | 6 | **Bande dorée** | La même que sur le dessous (n° 10). |
 | 7 | **Trou de fixation M3** | `MountingHole_3.2mm_M3_Pad_Via` (H1 à H4, déjà dans le squelette) : pastille reliée au GND par une couronne de vias. |
 
-### Les couleurs
-
-| Usage | Couleur |
-|---|---|
-| Carte fabriquée (à confirmer pour chaque carte) | Vernis blanc opaque personnalisé `#F4F4F0F5` + sérigraphie noire. Jamais le préréglage KiCad « White » : il est translucide et rend rose sur le cuivre |
-| Rendus et animations | Vernis bleu `#0B3A8CE6` + sérigraphie blanche, sur une **copie** de la carte seulement |
-
-**Couleurs des nets** (`.kicad_pro` → `net_settings.net_colors`) : une couleur par nom de net, la
-même dans tous les projets. Le squelette en contient quatre (`+3.3V`, `+6V`, `+5VA`, `GND`) ; une
-couleur posée sur un net absent de la carte n'a aucun effet.
-
-| Net (rôle) | RGB | Net (rôle) | RGB |
-|---|---|---|---|
-| `+3.3V` (logique) | 255 220 0 (jaune) | `GND` (masse) | 60 120 230 (bleu) |
-| `+6V` (rail intermédiaire) | 255 140 0 (orange) | `GND1` (masse isolée) | 150 80 230 (violet) |
-| `+5VA` (analogique) | 230 50 50 (rouge) | `+2.5VA` (référence analogique) | 40 200 90 (vert) |
-
-Lignes de puissance par paires, même teinte, entrée claire / sortie foncée, une teinte par ligne
-(rose `255 110 200` / `180 40 130`, cyan `0 220 230` / `0 135 150`, vert-jaune `180 240 80` /
-`105 155 35`, orange clair `255 190 140` / `195 115 65`). Un nouveau rail prend une teinte libre et
-la garde dans tous les projets.
+### Carte de capteurs : la face du dessus
 
 <p align="center">
-  <img alt="Couleurs des nets" src="docs/images/palette-nets.png" width="90%">
-  <br><sub>Les couleurs des nets dans l'éditeur de PCB (elles ne sont pas imprimées sur la carte : elles servent à lire
-  le routage à l'écran).</sub>
+  <img alt="Carte de capteurs, face du dessus annotée (exemple)" src="docs/images/anat-pcb2-dessus.jpg" width="85%">
 </p>
 
-### Les polices
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Cartouche du nom de la carte** | Le nom, le circuit principal et le nombre de voies : on identifie la carte sans la retourner. |
+| 2 | **Tableau de valeurs** | Les repères et les valeurs des composants qui fixent la mesure. |
+| 3 | **Pilules de bloc** | Le rôle d'un groupe de composants (`FILTRE`, `PONT`), au-dessus de chaque groupe. |
+| 4 | **Étiquettes de rail tournées** | Les mêmes que sur la carte de puissance, à 90° quand les LED sont côte à côte. |
+| 5 | **Cadre doré** | Le cuivre GND à nu fait tout le tour de la carte et relie les quatre trous M3. |
 
-| Usage | Police |
-|---|---|
-| Titres de cartouche, étiquettes de rail, tableau de versions | **Airborne** 0,8 mm, en réserve |
-| Noms de broches, noms de TP | **Arial Black** 1 mm, en réserve |
-| Texte avec minuscules | Arial Black (Airborne n'a pas de minuscules : « mV » se lirait « MV ») |
+### Carte de capteurs : la face du dessous
 
-Tout texte en police de contour porte un `render_cache`, parce que la CI n'a pas Airborne : les
-éléments sont créés dans une carte de travail, enregistrés avec le Python de KiCad, puis seuls ces
-blocs sont recollés par uuid dans le fichier d'origine.
+<p align="center">
+  <img alt="Carte de capteurs, face du dessous annotée (exemple)" src="docs/images/anat-pcb2-dessous.jpg" width="85%">
+</p>
 
-### Les éléments
-
-| Élément | Style |
-|---|---|
-| Cartouche de connecteur de puissance (MR60, XT60, M12…) | Cadre à coins arrondis, bandeau plein le long du bord de carte avec le titre en réserve (`<FONCTION> IN`, `<FONCTION> OUT`), une pastille ronde alignée sur chaque broche |
-| Étiquettes de broches d'un connecteur | Anneau autour de chaque pastille (carré sur la broche 1), bandeau plein et nom en Arial Black en réserve, en miroir sur la face du dessous |
-| Points de test | Pilule pleine de 2,1 mm de haut autour de la pastille, nom du net en réserve ; étiquette vers la droite si la place est libre, sinon un « médaillon » dessus ou dessous |
-| Étiquettes de rail à côté des LED | Le nom du rail en Airborne 0,8 en réserve |
-| Valeurs clés et noms de voie | Petits textes en réserve près des composants de mesure, pour lire la carte sans le schéma |
-| Tableau de versions | Seulement les colonnes qui changent d'une version à l'autre, la version montée cochée, le tout dans un groupe KiCad « Tableau versions » |
-| Logos | Logo maison et logo open hardware en sérigraphie du dessous, côte à côte |
+| N° | Élément | À quoi il sert |
+|---|---|---|
+| 1 | **Bande à une case par connecteur** | Pour une rangée de connecteurs identiques : une seule bande le long du cadre, une case par connecteur, sur sa largeur. |
+| 2 | **Encadré d'information** | Ce qu'il faut savoir au moment de brancher : type de sonde, plage, tension admise. |
+| 3 | **Points de test en colonne** | Les TP d'une même famille sont alignés, au pas de 2,54 mm. |
+| 4 | **Étiquettes de broches des deux côtés** | Quand la place existe : une case par broche, texte à 90°, de part et d'autre du connecteur. Carré sur la broche 1. |
+| 5 | **Médaillon** | Le même que sur la carte de puissance (n° 5). |
+| 6 | **Logos séparés** | Quand la place manque pour les mettre côte à côte. |
 
 ### En gros plan
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Nom de la carte et tableau de valeurs** (dessus)
+
+<img alt="Cartouche du nom et tableau de valeurs annotés" src="docs/images/zoom-nom-valeurs.jpg" width="100%">
+
+1. Nom de la carte : Airborne 1,6 mm en réserve dans le bloc blanc (13,9 × 7,85 mm).
+2. Fenêtre rouge : une ou deux lignes en Arial Black 1 mm.
+3. En-tête du tableau : bandeau plein de 2,2 mm, Airborne 1 mm en réserve.
+4. Repères : Airborne 1 mm, lignes de 1,8 mm.
+5. Valeurs : Arial Black 1 mm, à cause des unités (`kΩ`, `nF`).
+
+</td>
+<td width="50%" valign="top">
+
+**Encadré d'information et bande de connecteurs** (dessous)
+
+<img alt="Encadré d'information et bande de connecteurs annotés" src="docs/images/zoom-encadre-bande.jpg" width="100%">
+
+1. Titre : Arial Black 1 mm en réserve.
+2. Fenêtre rouge : deux lignes utiles au branchement.
+3. Une case par connecteur : 2,1 mm de haut, bouts extérieurs arrondis.
+4. Fente de 0,4 mm, à la limite entre deux connecteurs.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Encadré de câblage** (dessous)
+
+<img alt="Encadré de câblage annoté" src="docs/images/zoom-cablage.jpg" width="85%">
+
+</td>
+<td valign="top">
+
+1. Titre : ce qu'on branche.
+2. Repère du fil : la même pilule que sur la broche.
+3. Couleur du fil, en Arial Black plein, une ligne tous les 2,5 mm.
+4. Étiquettes des broches d'un connecteur rond : une pilule par broche, carrée sur la broche 1, avec
+   le vrai signe moins (`E−`, `S−`).
+5. Nom du connecteur, dans une pilule dessous.
+
+Les couleurs des fils sont dans un encadré à part : écrites à côté des broches, elles n'ont pas la
+place et se lisent dans tous les sens.
+
+</td>
+</tr>
+</table>
 
 **Tableau de versions** (dessus). Une même carte peut être montée avec plusieurs versions d'un
 composant ; le tableau dit laquelle est montée et ce que chacune change.
@@ -1330,7 +1456,7 @@ composant ; le tableau dit laquelle est montée et ce que chacune change.
 
 | N° | Case | À quoi elle sert |
 |---|---|---|
-| 1 | En-tête | Seulement les colonnes qui changent d'une version à l'autre, en Airborne, en réserve dans un bandeau plein. Une colonne identique partout se retire. |
+| 1 | En-tête | Seulement les colonnes qui changent d'une version à l'autre, en réserve dans un bandeau plein. Une colonne identique partout se retire. |
 | 2 | Cases à cocher | Une par version possible. |
 | 3 | Ligne cochée | La version montée sur cette carte : on coche sa case, deux segments de 0,15 mm. |
 | 4 | Colonne « pièce » | La référence ou le suffixe qui change d'une version à l'autre. |
@@ -1349,7 +1475,7 @@ composant ; le tableau dit laquelle est montée et ce que chacune change.
 1. Broche 1 : anneau **carré**.
 2. Autres broches : anneau rond.
 3. Une étiquette : bandeau plein, nom en Arial Black 1 mm en réserve.
-4. Connecteur à deux rangées : deux noms par ligne, du côté qui a la place, dans l'ordre des pastilles.
+4. Connecteur à deux rangées près du bord : deux noms par ligne, du côté qui a la place, dans l'ordre des pastilles.
 5. Pilule de point de test.
 
 </td>
@@ -1359,8 +1485,8 @@ composant ; le tableau dit laquelle est montée et ce que chacune change.
 
 <img alt="Pilule et médaillons annotés" src="docs/images/zoom-medaillons.jpg" width="100%">
 
-1. Pilule : la pastille et son nom dans la même forme.
-2. Médaillons : anneau, col et pilule de légende sous la pastille, quand la place à droite est prise ; deux signaux liés côte à côte.
+1. Pilule : la pastille et son nom dans la même forme, 2,1 mm de haut.
+2. Médaillons : anneau, col et pilule sous la pastille, quand la place à côté est prise ; deux signaux liés côte à côte.
 3. La pastille elle-même : CMS Ø 1,5 mm (`TestPoint_Pad_D1.5mm`), hors BOM.
 
 **Nom de voie et valeurs** (dessous)
@@ -1369,7 +1495,7 @@ composant ; le tableau dit laquelle est montée et ce que chacune change.
 
 1. Bande de colonne : le circuit de la rangée et sa version.
 2. Nom de voie.
-3. Valeurs clés, sous les composants qu'elles désignent.
+3. Valeurs clés, au-dessus des composants qu'elles désignent.
 
 </td>
 </tr>
@@ -1387,17 +1513,24 @@ composant ; le tableau dit laquelle est montée et ce que chacune change.
 2. Pastille ronde alignée sur chaque broche.
 3. Cadre à coins arrondis qui regroupe le tout.
 
-Airborne n'a pas de minuscules : sur la carte, `40.2kΩ` s'imprime `40.2KΩ`. Pour un texte où la
-casse compte (`mV`), prendre Arial Black.
+Airborne n'a pas de minuscules : sur l'image du dessus, `40.2kΩ` s'imprime `40.2KΩ`. Pour un texte
+où la casse compte (`mV`, `kΩ`), prendre Arial Black.
 
 </td>
 </tr>
 </table>
 
+Chaque élément va dans un **groupe KiCad nommé** (« Nom carte », « Tableau valeurs », « Etiquettes
+TP »…) : il se déplace d'un bloc et se retrouve par son nom.
+
+Avertissements DRC normaux avec ce style : `silk_overlap` (un bandeau contre son propre texte en
+réserve) et `text_thickness` (pointes des lettres). Les compter avant/après.
+
 ### Plans de cuivre et règles
 
 - Contours orthogonaux sur une grille de 0,05 mm, congés de 0,5 mm, chanfreins à 45° près des trous
   de fixation ; plans voisins qui partagent leurs bords sans se chevaucher.
+- Pas un grand rectangle par rail : des couloirs qui suivent le circuit, et le GND remplit le reste.
 - Une zone ne contient qu'un contour ; éviter les `copper_sliver`.
 - Pas de vias de couture sur les plans de puissance quand les connecteurs sont traversants. Pas de
   via stitching GND sans demande précise. Aucun via dans une pastille CMS.
@@ -1455,7 +1588,7 @@ Résumé de [`verification.md`](skills/kicad-kibot/references/verification.md).
 | Rendus 3D | `kicad-cli pcb render` avec une copie de la configuration KiCad (`KICAD_CONFIG_HOME`) et des chemins Windows ; l'échelle (px/mm) dépend de la taille de la carte et du rendu |
 | Avant/après de sérigraphie | Deux rendus au même cadrage, recadrés sur la zone, côte à côte |
 | Avant/après de cuivre | Une image par couche ; plusieurs couches → une page de comparaison (Avant / Après / Rideau / Clignoter) |
-| Animation 3D du README | Rendu image par image avec `kicad-cli pcb render`, puis ffmpeg : `Images/<PROJET>.mp4` et `Images/<PROJET>-spin.webp` (sur la carte d'exemple, un GIF de la même boucle pesait 27 Mo) |
+| Animation 3D du README | Rendu image par image avec `kicad-cli pcb render`, puis ffmpeg : `Images/<PROJET>.mp4` et `Images/<PROJET>-spin.webp` (sur la carte d'exemple, un GIF de la même boucle pesait 27 Mo). En local, dans les vraies couleurs de la carte |
 
 À savoir : le message `footprint_symbol_mismatch` de KiCad 10 affiche la valeur **du PCB** en
 l'appelant valeur du symbole ; lire la vraie valeur du symbole dans la netlist.
@@ -1536,7 +1669,8 @@ Le squelette vient d'un projet vide au style maison : toutes les pages dessinée
    - remplace les textes propres au projet par des textes neutres (tableau `TEXTS`) et les noms par
      des marqueurs (`NAMES`, dont la société et le concepteur) ;
    - vide les variables de version et le hash de commit du `.kicad_pro` ;
-   - force le vernis blanc `#F4F4F0F5` et la sérigraphie noire ;
+   - force le vernis rouge `#A0141CF0` et la sérigraphie blanche, aussi dans les notes de
+     fabrication (`board_colours()`), les couleurs des rails (`NET_COLOURS`) et `net_color_mode: 2` ;
    - affiche les clés de `TEXTS` qui n'ont servi à rien et les mots restés d'un projet ou d'une
      personne (liste en fin de script).
 4. Corriger jusqu'à `unused keys: none` et `left-overs: none`.
@@ -1546,26 +1680,33 @@ Le squelette vient d'un projet vide au style maison : toutes les pages dessinée
 
 ### Refaire les images du README
 
-Les images annotées de `docs/images/` sont faites par `tools/make_doc_images.py` à partir d'un
-projet terminé (`--ref` : les PDF de `Schematic/` produits par sa CI, et sa carte rendue avec
-`kicad-cli pcb render`) et d'un projet neuf créé par `new_project.py` avec les noms par défaut
-(`--demo` : `squelette-pages.png` et `squelette-feuille.png`).
+Les images de `docs/images/` sont faites par `tools/make_doc_images.py` à partir de trois cartes
+terminées et d'un projet neuf :
+
+| Option | Dossier | Images |
+|---|---|---|
+| `--phase` | OPEN_PHASE (feuilles `.kicad_sch`, PDF de `Schematic/`, carte) | Feuilles annotées, panneaux, carte de puissance |
+| `--temp` | OPEN_TEMP (carte) | Carte de capteurs |
+| `--weight` | OPEN_WEIGHT (carte) | Encadré de câblage |
+| `--demo` | Projet neuf créé par `new_project.py` avec les noms par défaut | `squelette-pages.png`, `squelette-feuille.png` |
 
 ```bash
 python -I ~/.claude/skills/kicad-kibot/scripts/new_project.py /tmp/OPEN_DEMO --name OPEN_DEMO \
     --board DEMOBOARD --repo exemple/OPEN_DEMO --tagline "Demo board made by the kicad-kibot skill" --no-git
-python -I tools/make_doc_images.py --ref <dossier du projet terminé> --demo /tmp/OPEN_DEMO
+python -I tools/make_doc_images.py --phase <OPEN_PHASE> --temp <OPEN_TEMP> --weight <OPEN_WEIGHT> \
+    --demo /tmp/OPEN_DEMO --out /tmp/images
 ```
 
-- Il faut PyMuPDF, Pillow, NumPy et KiCad 10. Les deux rendus de la carte (4800 × 5400, environ
-  2 minutes) sont gardés dans un dossier de cache (`--cache`) ; `--only sheets,pcb,palette,demo`
-  refait une partie seulement.
-- Les positions des pastilles sont écrites dans le script, en points PDF pour les feuilles et en
-  millimètres de carte pour le PCB, pour la carte de référence actuelle (OPEN_PHASE au commit
-  `03d49bf`). Pour changer de carte de référence, ou si une feuille bouge, reprendre ces positions
-  et vérifier que chaque pastille est encore sur son élément.
-- Le rendu du PCB est calé sur les quatre trous de fixation : le script les cherche dans l'image,
-  donc le placement reste juste si la taille du rendu change.
+- Il faut PyMuPDF, Pillow, NumPy, KiCad 10 et les polices Airborne et Arial Black. Les cartes sont
+  rendues sur une **copie** ; les rendus (quelques minutes en tout) sont gardés dans un dossier de
+  cache (`--cache`). Effacer ce cache quand une carte change. `--only sheets,pcb,palette,demo` refait
+  une partie seulement.
+- **Regarder chaque image** dans `/tmp/images` avant de les copier dans `docs/images/` (défaut de `--out`).
+- Les positions des bandeaux et des panneaux sont lues dans les `.kicad_sch`. Les autres repères sont
+  écrits dans le script, en points PDF pour les feuilles et en millimètres de carte pour le PCB : si
+  une carte change, vérifier que chaque pastille est encore sur son élément.
+- Le rendu du PCB est calé sur les quatre trous de fixation, cherchés dans l'image : le placement
+  reste juste si la taille de la carte ou du rendu change.
 
 ### Changer le logo
 
@@ -1614,7 +1755,10 @@ sur les sorties `report` : sans ce réglage, la CI `DRAFT` d'une carte sans cont
 | Références perdues (R?, C?) après un renommage | `(project "<ancien nom>"` resté dans les instances des feuilles | Le renommer dans chaque `.kicad_sch` |
 | Les rendus 3D du README sont cassés | Variante `DRAFT`, qui ne produit pas de rendus | Les laisser en commentaire jusqu'à `PRELIMINARY` |
 | Les vues 3D montrent un bloc gris | La carte n'a pas encore de contour | Dessiner le contour |
-| Texte Airborne absent dans les sorties de la CI | Pas de `render_cache` sur le texte | Recréer le texte avec le Python de KiCad et recoller son bloc |
+| Sérigraphie dans une autre police, ou titre rogné, dans les Gerbers ou les rendus de la CI | La CI n'a ni Airborne ni Arial Black et n'utilise pas le `render_cache` | Tracer les Gerbers de commande et faire les rendus en local |
+| Le vernis rouge sort orange dans la vue 3D | Préréglage KiCad « Red », translucide | Couleur personnalisée `#A0141CF0` dans le stackup |
+| Les couleurs des nets ne se voient que sur le chevelu | `net_color_mode: 1` dans le `.kicad_prl` | Le passer à 2, KiCad fermé |
+| `audit` : « langues mélangées » | Des feuilles en français et d'autres en anglais | Choisir une seule langue pour la carte |
 | `kicad-cli pcb render` sort sans image ou plante | Chemins POSIX sous Windows | Passer des chemins Windows (`cygpath -w`) et `KICAD_CONFIG_HOME` = le dossier qui contient `10.0` |
 | Fichier KiCad entièrement réécrit dans le diff | Modifié avec `sed -i` sous Git Bash (CRLF → LF) | Modifier en Python, en octets, avec la fin de ligne d'origine |
 | DRC `lib_footprint_mismatch` | Empreinte modifiée sur la carte, pas dans `lib/` | La ré-enregistrer dans la bibliothèque du projet |
@@ -1630,9 +1774,9 @@ règle ne suffit pas, regarder comment l'élément y est fait, puis l'adapter à
 
 | Projet | Ce qu'on y trouve |
 |---|---|
-| [OPEN_PHASE](https://github.com/foukouda/OPEN_PHASE) | Un projet complet : les dix feuilles remplies et les deux faces du PCB (source des images annotées de ce README) |
-| [OPEN_WEIGHT](https://github.com/foukouda/OPEN_WEIGHT) | Le même style sur une autre carte ; scripts de simulation LTspice réutilisables (`Simulation/LTspice/`) |
-| [OPEN_TEMP](https://github.com/foukouda/OPEN_TEMP) | Un projet créé avec `new_project.py`, CI `DRAFT` passée sur `dev` et `main` |
+| [OPEN_PHASE](https://github.com/foukouda/OPEN_PHASE) | Carte de puissance, notes en anglais : les dix feuilles remplies, cartouches de connecteur, tableau de versions (source des feuilles annotées de ce README) |
+| [OPEN_WEIGHT](https://github.com/foukouda/OPEN_WEIGHT) | Carte de mesure, notes en français : encadré de câblage, connecteurs ronds ; scripts de simulation LTspice réutilisables (`Simulation/LTspice/`) |
+| [OPEN_TEMP](https://github.com/foukouda/OPEN_TEMP) | Carte de capteurs créée avec `new_project.py`, notes en français : nom de la carte, tableau de valeurs, bande de connecteurs |
 
 ***
 

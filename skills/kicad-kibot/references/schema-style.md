@@ -1,7 +1,7 @@
 # Style du schéma
 
 Référence : les 10 feuilles d'OPEN_PHASE (`Schematic/OPEN_PHASE-schematic.pdf` dans le dépôt),
-reprises telles quelles sur OPEN_WEIGHT le 2026-10-24. Aperçus dans `docs/images/` du dépôt du skill.
+reprises sur OPEN_WEIGHT et OPEN_TEMP. Aperçus dans `docs/images/` du dépôt du skill.
 `sch_style.py audit` vérifie l'essentiel ; `sch_style.py palette` imprime les couleurs.
 
 ## Grammaire commune
@@ -29,6 +29,10 @@ reprises telles quelles sur OPEN_WEIGHT le 2026-10-24. Aperçus dans `docs/image
 | TEST POINTS | `106 27 154` | `243 232 246`, texte `110 90 120` |
 | SÉQUENCE CÔTÉ HÔTE (Power - Sequencing) | `55 71 79` | `236 239 241` |
 | LEGEND, DOCUMENT INDEX | `70 70 70` | — |
+| Ligne d'en-tête d'un tableau, numéros de broches | — | `235 235 235` |
+
+Le rouge du schéma (`162 22 34`) et celui du vernis (`#A0141CF0`, soit 160 20 28) sont la même
+couleur d'identité : c'est le seul rouge des titres. Le rouge vif `255 0 0` est réservé aux alertes.
 
 Autres : cadre de la zone fonctionnelle `200 200 200` trait 1 ; légende grise sous un canal
 `105 105 105` (Arial 1.27) ; encadré d'alerte = contour rouge `255 0 0` trait 0.8 sur fond blanc,
@@ -66,8 +70,26 @@ posé à côté du composant concerné (OPEN_PHASE : « C14 / C15 : Don't panic�
 
 ## Ce qu'on écrit dans les panneaux
 
-Les notes sont **en français** ; elles doivent permettre de comprendre *pourquoi* le circuit est
-ainsi (demande de l'utilisateur : « complet, qui me permet de comprendre pourquoi j'ai fait ce truc-là »).
+Les notes doivent permettre de comprendre *pourquoi* le circuit est ainsi (demande de
+l'utilisateur : « complet, qui me permet de comprendre pourquoi j'ai fait ce truc-là »).
+
+**Une seule langue par carte.** Français par défaut (OPEN_WEIGHT, OPEN_TEMP). OPEN_PHASE est en
+anglais simplifié ASD-STE100 depuis le 2026-12-11 : une note ajoutée sur une carte en anglais
+s'écrit de la même façon (skill `simplified-technical-english`). `sch_style.py audit` signale un
+mélange. Passer une carte d'une langue à l'autre est un changement à part, montré avant/après : la
+longueur change, il faut réajuster la hauteur des panneaux. Noms des bandeaux :
+
+| Français | Anglais |
+|---|---|
+| `DESCRIPTION`, `DESIGN NOTE · SUJET`, `LAYOUT NOTE`, `TEST POINTS` | les mêmes, sujet en anglais |
+| `CALCULS & BUDGET` | `CALCULATIONS & BUDGET` |
+| `SCHÉMA BLOC   ·   …` | `BLOCK DIAGRAM   ·   …` |
+| `SPÉCIFICATIONS CIBLES` | `TARGET SPECIFICATIONS` |
+| `SÉQUENCE DES RAILS` | `RAIL SEQUENCE` |
+| `CHRONOLOGIE DU DÉMARRAGE (ÉCHELLE LOG)` | `START-UP TIMELINE (LOG SCALE)` |
+| `SÉQUENCE CÔTÉ HÔTE (RECOMMANDÉE)` | `HOST SEQUENCE (RECOMMENDED)` |
+
+La page Project Architecture et les cartes de la page de garde sont en anglais dans les deux cas.
 
 - **DESCRIPTION** : ce que fait la feuille, la chaîne complète (`+3.3V (hôte) → IC5 LT8362 boost →
   +6V → LTC6655 + LT3045-1 → +5VA / +2.5VA`), les sorties et où elles vont, les simulations liées.
@@ -103,7 +125,8 @@ les valeurs visées (courant de phase continu et crête…).
 **Project Architecture** : une colonne par catégorie, bandeau 66.04 mm au-dessus de chaque
 feuille hiérarchique : connecteurs `74 155 203`, front-end analogique `21 128 61`, acquisition
 `111 84 181`, alimentation `176 64 102`, mécanique / interface hôte externe `120 120 120`
-(bloc tireté). Dans chaque bloc : résumé de 4 à 6 lignes et `Page N` en bas à droite. Liaisons :
+(bloc tireté). Dans chaque bloc : résumé de 4 à 6 lignes et `Page N` en bas à droite
+(Arial 2.54 gras, brun `100 70 50`, gris `120 120 120` pour l'hôte). Liaisons en trait 0.8 :
 conducteurs de puissance orange épais, rails magenta avec le nom du rail, signaux analogiques
 verts, interface numérique bleue tiretée, alimentation venant de l'hôte magenta tiretée. En bas,
 `LEGEND` et `DOCUMENT INDEX` (`70 70 70`). Phrase d'aide en gris italique sous le titre

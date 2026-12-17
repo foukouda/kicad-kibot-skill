@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""House style for KiCad 10 schematic sheets (OPEN_PHASE / OPEN_WEIGHT look).
+"""House style for KiCad 10 schematic sheets (OPEN_PHASE / OPEN_WEIGHT / OPEN_TEMP look).
 
 Commands
   palette                         print the colour palette and what each colour is for
   audit SHEET...                  check sheets against the style, print one line per finding
   scaffold SHEET -o OUT           add the notes column (DESCRIPTION, DESIGN NOTE, LAYOUT NOTE,
-                                  CALCULS & BUDGET) and the TEST POINTS panel, set paper A3
+                                  CALCULS & BUDGET) and the TEST POINTS panel, set paper A3;
+                                  --lang en writes the English panel names and placeholders
   band SHEET -o OUT --x --y --w --text "..." [--kind block]
                                   add one header band (block title, or a panel title)
   tab SHEET -o OUT --x --y1 --y2 --label "VOIE 1" [--caption "Voie 1 · ..."]
@@ -22,7 +23,7 @@ import uuid
 from pathlib import Path
 
 # ---------------------------------------------------------------------------------------
-# Palette (RGB). Taken from the OPEN_PHASE and OPEN_WEIGHT sheets, 2026-11.
+# Palette (RGB). Taken from the OPEN_PHASE, OPEN_WEIGHT and OPEN_TEMP sheets, 2026-12.
 # ---------------------------------------------------------------------------------------
 PALETTE = {
     # Panel headers (white Arial 1.8 bold) and their bodies (Arial 1.27)
@@ -52,6 +53,7 @@ EXTRA_FILLS = {
     (74, 153, 204), (175, 67, 103), (122, 82, 170), (255, 224, 128), (26, 150, 30),
     (26, 179, 18), (230, 126, 34), (250, 232, 232), (250, 220, 220), (225, 232, 240),
     (255, 255, 255),
+    (235, 235, 235),  # header row and pin numbers of a table (Connectors, Power - Sequencing)
 }
 
 # Standard A3 layout (mm), as on OPEN_PHASE "Power Supply - Analog Rails".
@@ -62,7 +64,9 @@ A3 = {
     "band_h": 6.35, "gap": 1.27,
 }
 
-FUNCTION_PANELS = ("DESCRIPTION", "DESIGN NOTE", "LAYOUT NOTE", "CALCULS & BUDGET", "TEST POINTS")
+# Panel names by language. One board = one language (audit reports a mix).
+CALC_LABEL = {"fr": "CALCULS & BUDGET", "en": "CALCULATIONS & BUDGET"}
+FUNCTION_PANELS = ("DESCRIPTION", "DESIGN NOTE", "LAYOUT NOTE", tuple(CALC_LABEL.values()), "TEST POINTS")
 DOC_SHEET_HINTS = ("block diagram", "project architecture", "power - sequencing", "revision history")
 
 
@@ -227,6 +231,7 @@ def is_doc_sheet(path, src):
 def cmd_audit(args):
     allowed = {c for v in PALETTE.values() for c in v[:2] if c} | EXTRA_FILLS | {TP_BODY_TEXT}
     total = 0
+    langs = {}
     for path in args.sheets:
         src, _ = read_sheet(path)
         name = Path(path).name
@@ -252,15 +257,21 @@ def cmd_audit(args):
                 letters = [ch for ch in t if ch.isalpha()]
                 if "${" not in t and letters and sum(ch.islower() for ch in letters) > len(letters) / 2:
                     findings.append(f"bandeau en minuscules : {t!r} (titres de bandeau en MAJUSCULES)")
+        for lang, label in CALC_LABEL.items():
+            if any(h.startswith(label) for h in headers):
+                langs.setdefault(lang, []).append(name)
         if not is_doc_sheet(path, src):
             for p in FUNCTION_PANELS:
                 if not any(h.startswith(p) for h in headers):
-                    findings.append(f"panneau manquant : {p}")
+                    findings.append(f"panneau manquant : {p if isinstance(p, str) else ' / '.join(p)}")
         for f in findings:
             print(f"{name}: {f}")
         if not findings:
             print(f"{name}: OK")
         total += len(findings)
+    if len(langs) > 1:
+        print("langues mélangées : " + " ; ".join(f"{k} = {', '.join(v)}" for k, v in sorted(langs.items())))
+        total += 1
     return 1 if total else 0
 
 
@@ -276,6 +287,18 @@ PLACEHOLDER = {
     "tp": "Pastilles de test CMS Ø1,5 mm (TestPoint_Pad_D1.5mm). Un TP par rail et par signal utile "
           "à la mise en route. Placer les symboles TP ici, avec leur net.",
 }
+PLACEHOLDER_EN = {
+    "description": "To do: what the sheet does, the signal or supply chain "
+                   "(e.g. input → stage 1 → stage 2 → outputs), the main references and where the outputs go.",
+    "design": "• To do: the reason for each choice (part, value, pin pulled up or down), "
+              "with the page and the table of the datasheet.\n• One bullet for each decision.",
+    "layout": "• To do: loops to keep short, planes, Kelvin connections, decoupling near the pins, "
+              "areas to keep clear.",
+    "calc": "Block\n   Formula = values from the schematic = result with its unit\n\nBudget\n   Current for each "
+            "rail, losses, margins (sources: simulation, datasheet)",
+    "tp": "The test points are SMD pads Ø1.5 mm (TestPoint_Pad_D1.5mm). One TP for each rail and for each signal "
+          "that the first power-up needs. Put the TP symbols here, with their net.",
+}
 
 
 def cmd_scaffold(args):
@@ -284,12 +307,14 @@ def cmd_scaffold(args):
         sys.exit(f"{args.sheet}: already has a DESCRIPTION panel (use --force to add another set)")
     x, y, w = args.x, args.y, args.w
     items, cur = "", y
-    for kind, label, h in (("description", "DESCRIPTION", 26), ("design", f"DESIGN NOTE · {args.topic}", 27.5),
-                           ("layout", "LAYOUT NOTE", 24), ("calc", "CALCULS & BUDGET", 40)):
-        items += panel(kind, label, x, cur, w, h, PLACEHOLDER[kind])
+    texts = PLACEHOLDER_EN if args.lang == "en" else PLACEHOLDER
+    topic = args.topic or ("TOPIC" if args.lang == "en" else "SUJET")
+    for kind, label, h in (("description", "DESCRIPTION", 26), ("design", f"DESIGN NOTE · {topic}", 27.5),
+                           ("layout", "LAYOUT NOTE", 24), ("calc", CALC_LABEL[args.lang], 40)):
+        items += panel(kind, label, x, cur, w, h, texts[kind])
         cur += A3["band_h"] + h + A3["gap"]
     if not args.no_tp:
-        items += panel("tp", "TEST POINTS", A3["tp_x"], A3["tp_y"], A3["tp_w"], A3["tp_h"], PLACEHOLDER["tp"])
+        items += panel("tp", "TEST POINTS", A3["tp_x"], A3["tp_y"], A3["tp_w"], A3["tp_h"], texts["tp"])
     if args.frame:
         items += rectangle(A3["area_x"], A3["area_y"], A3["area_x2"], 240.03, stroke_w=1, stroke_color=FRAME_GREY)
     if args.block:
@@ -331,7 +356,8 @@ def main():
     s.add_argument("--x", type=float, default=A3["col_x"])
     s.add_argument("--y", type=float, default=A3["col_y"])
     s.add_argument("--w", type=float, default=A3["col_w"])
-    s.add_argument("--topic", default="SUJET", help="suffix of the DESIGN NOTE band")
+    s.add_argument("--topic", help="suffix of the DESIGN NOTE band (default SUJET, TOPIC with --lang en)")
+    s.add_argument("--lang", default="fr", choices=sorted(CALC_LABEL), help="language of the panels (one per board)")
     s.add_argument("--block", help="also add a red block band across the function area")
     s.add_argument("--frame", action="store_true", help="also add the grey frame of the function area")
     s.add_argument("--no-tp", action="store_true")

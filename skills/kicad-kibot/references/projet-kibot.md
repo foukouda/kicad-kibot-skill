@@ -12,7 +12,8 @@ Le projet part du **squelette maison** (`assets/skeleton/`) : dix feuilles A3 d�
 OPEN_PHASE (page de garde, Block Diagram, Project Architecture, feuille du circuit principal,
 feuille du front-end, Power Supply - Analog Rails, Connectors, Holes - Fiducials avec H1-H4 M3,
 Power - Sequencing, Revision History), textes « À remplir », carte vide avec les couches de
-documentation KDT, stackup JLCPCB 4 couches, vernis blanc / sérigraphie noire. Ce squelette est
+documentation KDT, stackup JLCPCB 4 couches, **vernis rouge `#A0141CF0` / sérigraphie blanche**,
+couleurs des rails et affichage sur tout le cuivre. Ce squelette est
 tiré du premier OPEN_TEMP par `tools/make_skeleton.py` (dans le dépôt du skill) ; pour le changer,
 modifier un projet vide puis relancer cet outil.
 
@@ -23,6 +24,9 @@ modifier un projet vide puis relancer cet outil.
 - Après la création : ERC 1 (GND sans `PWR_FLAG` tant que l'alimentation n'est pas dessinée),
   DRC `invalid_outline` et 4 `missing_footprint` (H1-H4 à passer sur le PCB avec F8) : normal pour
   un projet vide.
+- Commande JLCPCB : choisir **Red** dans le formulaire (les Gerbers ne portent pas la couleur), avec
+  des Gerbers tracés **en local** : la CI n'a pas les polices de la sérigraphie
+  (voir [pcb-style.md](pcb-style.md)).
 - `--fab` : `jlcpcb-4l` (JLCPCB 4 couches, JLC04161H-7628, minimums JLC) ou `pcbway-6l-2oz`
   (règles PCBWay utilisées par OPEN_PHASE). Pour un autre fabricant, écrire un `.kicad_dru` avec
   ses minimums en gardant le bloc « Silkscreen » (texte ≥ 0,8 mm, trait ≥ 0,15 mm, pastille ↔
@@ -44,7 +48,7 @@ Ne monter de version (`--kdt-ref`) qu'en vérifiant une CI complète sur un proj
 |---|---|
 | `.github/workflows/ci.yaml` | Étapes KiCad 10 (`INTI-CMNB/KiBot@v2_dk10`), `kicad_version: 10`, groupe `all_group_k9` pour 9 et 10 ; variante `DRAFT` pour un nouveau projet, `PRELIMINARY` dans le fichier pour un projet existant |
 | `kibot_yaml/kibot_main.yaml` | `definitions:` remplies : PROJECT_NAME, BOARD_NAME, COMPANY `OPEN THRUST LAB`, DESIGNER `SIEBERT DIMITRY`, LOGO `Logos/LOGO.png`, GIT_URL. `MPN_FIELD: 'Manufacturer_Part_Number'` et `MAN_FIELD: 'Manufacturer_Name'` : les noms de champs des symboles (style SamacSys), sinon les colonnes MPN de la BOM restent vides |
-| `kibot_yaml/kibot_globals.yaml` | Couleurs nommées pour les notes de fabrication (`white` / `black`) car le stackup utilise une couleur personnalisée |
+| `kibot_yaml/kibot_globals.yaml` | Couleurs nommées pour les notes de fabrication (`red` / `white`) car le stackup utilise une couleur personnalisée |
 | `kibot_yaml/kibot_pre_set_text_variables.yaml` | Commentaire : comment ajouter une colonne de version à la page Revision History après un tag |
 | `kibot_resources/scripts/get_changelog.py` | Lecture en UTF-8 et `## [Unreleased]` accepté sans date (sinon la page Revision History reste vide) |
 | `kibot_resources/templates/readme.txt` | Gabarit du README maison (sections ci-dessous) |
@@ -116,7 +120,8 @@ Tout ce que la carte utilise est dans le dépôt, pour qu'un clone neuf s'ouvre 
 ## README (gabarit `readme.txt`)
 
 Sections dans cet ordre : en-tête centré (logo, titre `${PROJECT_NAME} – ${BOARD_NAME}`, phrase,
-lien OPEN THRUST LAB, badges CI / licence / KiCad 10 / statut, rendus 3D en biais, animation),
+lien OPEN THRUST LAB, badges CI / licence / KiCad 10 / statut, rendus 3D en biais et animation dans
+les vraies couleurs de la carte),
 OVERVIEW, STATUS (tableau zone / état, comptes ERC/DRC), SPECIFICATIONS (électriques, budget de
 puissance, physiques), SCHEMATIC ARCHITECTURE (tableau feuille / description), DESIGN REVIEW
 (points trouvés, marqués **Fixed** une fois corrigés), SIMULATION, STARTUP SEQUENCE, HOW TO USE,

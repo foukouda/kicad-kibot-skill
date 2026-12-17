@@ -55,19 +55,27 @@ kicad-cli pcb render -o <png> --side bottom -w 3200 -h 3600 <copie>.kicad_pcb
 - Passer des chemins **Windows** (`cygpath -w`) pour `-o` et la carte, et `KICAD_CONFIG_HOME` =
   le dossier qui *contient* `10.0`. Avec des chemins POSIX, kicad-cli sort sans image ou plante.
   La copie de config évite que kicad-cli réécrive la configuration de l'utilisateur.
-- Vue de dessous en miroir en x. À `-w 3200 -h 3600` en orthographique, zoom 1 : environ
-  44.7 px/mm, centre de la carte au centre de l'image : on peut recadrer sur une zone en mm.
+- Vue de dessous en miroir en x. En orthographique, le centre de la carte est au centre de l'image et
+  l'échelle dépend de la taille de la carte (OPEN_PHASE, `-w 3200 -h 3600`, zoom 1 : environ
+  44.7 px/mm). Pour recadrer sur une zone en mm, caler l'échelle sur les quatre trous M3
+  (`calibrate()` dans `tools/make_doc_images.py` du dépôt du skill).
+- Les images du README se font **en local** : la CI redessine Airborne et Arial Black avec une police
+  de remplacement. Vues d'OPEN_TEMP : `--quality user`, orthographique, 2800 px ; en biais
+  `--rotate -20,10,-10` (dessus) et `-20,10,10 --side bottom` (dessous). Les refaire après un
+  changement visible de la carte, ou dire qu'elles datent.
 - Avant/après de sérigraphie : deux rendus au même cadrage, recadrés sur la zone, côte à côte.
   Avant/après de cuivre : une image par couche. Plusieurs couches → une page de comparaison avec
   un onglet par couche et les modes Avant / Après / Rideau / Clignoter.
-- Couleurs de rendu (bleu / blanc) sur une **copie** de la carte seulement.
+- **Couleurs du stackup, sans les changer** : vernis rouge, sérigraphie blanche. Plus de rendu bleu.
 
 ## Animation 3D du README
 
 Rendu image par image avec `kicad-cli pcb render` (pas SpinRender) sur une copie :
-`--quality user --perspective --background transparent`, fond en dégradé choisi d'après le
-vernis, ombre portée, puis ffmpeg. Caméra : `--rotate` s'applique carte d'abord (kz autour de la
+`--quality user --perspective --background transparent`, en **rouge** comme la vraie carte, fond en
+dégradé clair, ombre portée, puis ffmpeg. Caméra : `--rotate` s'applique carte d'abord (kz autour de la
 normale, puis ky, puis kx) ; `ky 180` retourne la carte autour de son grand axe et la sérigraphie
 du dessous se lit à l'endroit ; `--pivot` (cm, y vers le haut) sert de point visé, `--pan` est
 trop sensible. Sortie : `Images/<PROJET>.mp4` + `Images/<PROJET>-spin.webp` (WebP animé :
-un GIF de la même boucle pesait 27 Mo). Comptez 2 à 4 s par image en 1080 px.
+un GIF de la même boucle pesait 27 Mo). Comptez 2 à 4 s par image en 1080 px, deux rendus à la fois
+(un troisième ne fait rien gagner). Boucle d'OPEN_TEMP : 12 s à 30 i/s, un tour complet (kz 0 → 360,
+kx −48, zoom 0.72), puis un retournement (ky 0 → 180 → 360, kx −22, zoom 0.84).

@@ -16,7 +16,7 @@ What it does
      an empty house-style project): ten A3 sheets already in the house style (cover page, Block
      Diagram, Project Architecture, main IC sheet, front-end sheet, Power Supply - Analog Rails,
      Connectors, Holes - Fiducials with H1-H4, Power - Sequencing, Revision History), an empty
-     board with the KDT documentation layers, a JLCPCB 4-layer stackup, white mask / black silk,
+     board with the KDT documentation layers, a JLCPCB 4-layer stackup, red mask / white silk,
      and lib/ with the M3 mounting hole. Names and texts are filled in.
   3. Overlays the house files (assets/overlay): KiCad 10 CI (DRAFT variant for a new board),
      KiBot definitions, README template, title block with the logo, issue forms, PR template,

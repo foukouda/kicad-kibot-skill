@@ -140,7 +140,8 @@
 			(font
 				(face "Arial")
 				(size 2.54 2.54)
-				(color 0 0 0 1)
+				(bold yes)
+				(color 100 70 50 1)
 			)
 			(justify right bottom)
 			(href "#4")
@@ -241,7 +242,8 @@
 			(font
 				(face "Arial")
 				(size 2.54 2.54)
-				(color 0 0 0 1)
+				(bold yes)
+				(color 100 70 50 1)
 			)
 			(justify right bottom)
 			(href "#5")
@@ -342,7 +344,8 @@
 			(font
 				(face "Arial")
 				(size 2.54 2.54)
-				(color 0 0 0 1)
+				(bold yes)
+				(color 100 70 50 1)
 			)
 			(justify right bottom)
 			(href "#6")
@@ -443,7 +446,8 @@
 			(font
 				(face "Arial")
 				(size 2.54 2.54)
-				(color 0 0 0 1)
+				(bold yes)
+				(color 100 70 50 1)
 			)
 			(justify right bottom)
 			(href "#7")
@@ -544,7 +548,8 @@
 			(font
 				(face "Arial")
 				(size 2.54 2.54)
-				(color 0 0 0 1)
+				(bold yes)
+				(color 100 70 50 1)
 			)
 			(justify right bottom)
 			(href "#8")
@@ -611,7 +616,8 @@
 			(font
 				(face "Arial")
 				(size 2.54 2.54)
-				(color 0 0 0 1)
+				(bold yes)
+				(color 120 120 120 1)
 			)
 			(justify right bottom)
 			(href "#7")
@@ -627,7 +633,7 @@
 			(xy 124.8 92.99)
 		)
 		(stroke
-			(width 0.35)
+			(width 0.8)
 			(type solid)
 			(color 21 128 61 1)
 		)
@@ -668,7 +674,7 @@
 			(xy 225.13 92.99)
 		)
 		(stroke
-			(width 0.35)
+			(width 0.8)
 			(type solid)
 			(color 21 128 61 1)
 		)
@@ -709,7 +715,7 @@
 			(xy 325.46 99.34)
 		)
 		(stroke
-			(width 0.35)
+			(width 0.8)
 			(type solid)
 			(color 40 90 200 1)
 		)
@@ -722,7 +728,7 @@
 			(xy 295.57 101.32)
 		)
 		(stroke
-			(width 0.35)
+			(width 0.8)
 			(type solid)
 			(color 40 90 200 1)
 		)
@@ -868,7 +874,7 @@
 			(xy 38.1 211.455)
 		)
 		(stroke
-			(width 0.35)
+			(width 0.8)
 			(type solid)
 			(color 21 128 61 1)
 		)
@@ -918,7 +924,7 @@
 			(xy 38.1 221.615)
 		)
 		(stroke
-			(width 0.35)
+			(width 0.8)
 			(type solid)
 			(color 40 90 200 1)
 		)
