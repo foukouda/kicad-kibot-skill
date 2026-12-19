@@ -49,6 +49,8 @@
     says what each step needs and when it is finished
 -   `revue.py`: ERC/DRC and the kicad-happy analysers (circuit, PCB, cross, EMC, heat, SPICE) in one
     command, one report, before/after comparison; references/revue-cem.md tells how to sort the findings
+-   `sim_champ.py`: openEMS on the real copper of any board, from 2 layers up. Coupling of a switching node, a
+    current loop or an inductor into sensitive nets, then the voltage it adds; self-test with a known answer
 -   `sim_chaleur.py` (temperature map from the real copper) and `sim_circuit.py` (hot plug, ESD, converter
     ripple in the cable, bus over a cable): the values of a board are in one `Simulation/simulation.json`,
     started from assets/simulation.example.json; references/simulations.md

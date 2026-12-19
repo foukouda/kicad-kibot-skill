@@ -23,6 +23,22 @@
    "J2 mesure": {"rail_V": 5, "reseau": ["Lt p a 3.5n", "R1 a b 100", "X1 b 0 cap c=10n", "Lu b q 2.5n", "Cp q 0 5p"]}
   }
  },
+ "champ": {
+  "masse": "GND", "rails": ["+5V", "+3.3V"], "maille_mm": 0.2,
+  "capot": {"ref": "H5", "hauteur_mm": 3, "ferme": true},
+  "sources": {
+   "noeud de commutation": {"type": "tension", "pastille": "IC2.6", "frequence_MHz": 1.2,
+    "trapeze": {"amplitude": 6, "rapport": 0.45, "front_ns": 5}},
+   "boucle de sortie": {"type": "courant", "pastille": "IC2.6", "boucle": ["D3", "C19"], "frequence_MHz": 1.2,
+    "trapeze": {"amplitude": 0.3, "rapport": 0.55, "front_ns": 5}},
+   "fuite de L1": {"type": "bobine", "piece": "L1", "taille_mm": [6.2, 5.9, 3.3], "l_uH": 4.7, "frequence_MHz": 1.2,
+    "triangle": {"crete_a_crete": 0.3, "rapport": 0.45}}
+  },
+  "victimes": {
+   "Entrée avant filtre": {"pastille": "R4.1", "fermee_par": ["J4.1"], "r_ohm": 175, "filtre": {"r_ohm": 200, "c_nF": 100}},
+   "Entrée du convertisseur": {"entre": ["U1.12", "U1.11"], "fermee_par": ["C28", "C27", "C29"], "r_ohm": 100, "c_nF": 10, "limite_uV": 0.1}
+  }
+ },
  "bus": {
   "tension_V": 3.3, "frequence_MHz": 1, "front_ns": 10, "cable_m": [0.2, 1, 2],
   "retard_max_ns": 80, "setup_ns": 10,

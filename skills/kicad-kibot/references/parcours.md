@@ -24,7 +24,7 @@ python -I scripts/parcours.py <projet> --reopen 4 --note "routage J2 repris"
 | 3. Simulation du circuit | Filtres, rails, démarrage, branchement à chaud, tolérances | `revue.py --only schematic --spice`, `sim_circuit.py`, [simulations.md](simulations.md) | Chaque chiffre des notes est calculé ou simulé |
 | 4. PCB | Placement, plans, routage, sérigraphie | [pcb-style.md](pcb-style.md), [modifications-sures.md](modifications-sures.md) | DRC et parité propres, avant/après validé |
 | 5. Revue | Lancer la revue, trier chaque ligne | `revue.py`, [revue-cem.md](revue-cem.md) | Chaque erreur est corrigée ou expliquée |
-| 6. CEM | Câbles, ESD, boucles, retours de masse | `revue.py --only emc`, `sim_circuit.py`, [revue-cem.md](revue-cem.md) | Marge et incertitude écrites, essais labo listés |
+| 6. CEM | Câbles, ESD, boucles, retours de masse | `revue.py --only emc`, `sim_circuit.py`, `sim_champ.py`, [revue-cem.md](revue-cem.md) | Marge et incertitude écrites, essais labo listés |
 | 7. Chaleur | Pertes par pièce, point chaud, effet sur la mesure | `sim_chaleur.py`, [simulations.md](simulations.md) | Point chaud sous la limite au pire cas |
 | 8. Fabrication | Stock, références, Gerbers, notes de fabrication | skills `bom`, `lcsc`, `jlcpcb` ou `pcbway` de kicad-happy, CI KiBot | L'utilisateur valide la commande |
 | 9. Carte reçue | Mesurer, comparer aux calculs | Formulaire d'issue « carte reçue » | Écarts notés en issues |

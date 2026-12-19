@@ -1,15 +1,17 @@
-# Simulations : chaleur, câbles, décharges
+# Simulations : chaleur, câbles, décharges, champ
 
-Deux scripts, **un seul fichier de valeurs** par carte : `Simulation/simulation.json`.
+Trois scripts, **un seul fichier de valeurs** par carte : `Simulation/simulation.json`.
 
 ```
 cp assets/simulation.example.json <projet>/Simulation/simulation.json      # puis remplacer toutes les valeurs
 python -I scripts/sim_chaleur.py <projet> <sortie>
 python -I scripts/sim_circuit.py <projet> <sortie> [--only branchement,esd,ondulation,bus]
+python -I scripts/sim_champ.py <projet> <sortie> --check
 ```
 
 Ils ne font que lire le projet. Code 1 si une limite est dépassée. Il faut un Python avec
-`numpy scipy pillow matplotlib`, KiCad 10 pour la chaleur, LTspice pour `branchement` et `esd`.
+`numpy scipy pillow matplotlib`, KiCad 10 pour la chaleur, LTspice pour `branchement` et `esd`, openEMS
+pour le champ.
 
 **Règle** : chaque valeur du fichier vient d'une simulation, d'une fiche technique ou d'une mesure. Ce qui
 est supposé est annoncé comme tel à l'utilisateur. Une valeur d'exemple oubliée donne un beau rapport faux.
@@ -54,8 +56,56 @@ inductance. Une ligne par piste, résistance et condensateur **dans l'ordre du s
 - `filtre_hote` : résistance et condensateur **à la source** de l'horloge. Le rapport donne ce qu'il enlève
   aux harmoniques et ce qu'il coûte en vitesse. Garder une marge de 25 % sous l'horloge maximale.
 
-## Hors de ces scripts
+## Champ électromagnétique (`champ`)
 
-Couplage d'un convertisseur vers une mesure sensible, ou champ rayonné par la carte et ses câbles : simulateur
-de champ (openEMS). Le modèle est propre à chaque carte ; exemple complet dans `Simulation/openEMS` et
-`Simulation/EMC` d'OPEN_WEIGHT.
+`sim_champ.py` met le vrai cuivre de la carte dans openEMS et cherche ce qu'un circuit bruyant envoie dans une
+piste sensible. À lancer dans cet ordre :
+
+```
+python -I scripts/sim_champ.py --autotest <sortie>             # une fois par PC : deux pistes de valeur connue
+python -I scripts/sim_champ.py <projet> <sortie> --check       # une minute : maillage, nets et branchements
+python -I scripts/sim_champ.py <projet> <sortie>               # 10 à 30 min par source, en arrière-plan
+```
+
+Il faut le Python qui contient les modules `openEMS` et `CSXCAD`. Une source déjà calculée n'est pas relancée
+tant que la carte, la maille et les branchements ne changent pas : on peut corriger une forme d'onde ou une limite
+et relancer, la réponse est immédiate. `--only NOM` limite le calcul à une source.
+
+**Sources** (`sources`), une simulation chacune :
+
+| `type` | Ce que c'est | Champs |
+|---|---|---|
+| `tension` | Un nœud qui commute, une horloge | `pastille` |
+| `courant` | Une boucle parcourue par un courant haché | `pastille` de départ, `boucle` : les pièces qui la ferment jusqu'à la masse |
+| `bobine` | La fuite d'une inductance | `piece`, `taille_mm` [selon x, selon y, hauteur], `l_uH` |
+
+La forme d'onde est en plus, avec `frequence_MHz` et **un** choix : `trapeze`, `triangle`, `harmoniques` (valeurs
+crête), ou `raw` (`fichier` LTspice dans `Simulation/`, `trace`, `debut_ms`, `fin_ms`, et au besoin
+`"quand": {"trace": "v(sw)", "plus_de": 3}` pour ne garder que le courant de la diode). Sans elle, seul le couplage
+est donné, ce qui suffit pour comparer deux routages.
+
+**Victimes** (`victimes`) :
+
+| Champ | Sens |
+|---|---|
+| `pastille` ou `entre` | Où l'on mesure : une pastille contre la masse, ou deux pastilles voisines [plus, moins] |
+| `fermee_par` | Ce qui referme la piste à l'autre bout, pour les sources magnétiques : `C9` (pièce posée) ou `J4.1` (pastille mise à la masse). **L'oublier donne un couplage magnétique presque nul et faux** |
+| `r_ohm`, `c_nF` | Ce que la piste voit vers la masse : sans `r_ohm`, pas de tension calculée pour une source `tension` |
+| `filtre` | Filtre RC placé **après** ce point |
+| `limite_uV` | Facultatif : tension maximale admise, sort en code 1 si dépassée |
+
+**Écrire une pièce** : `C19` si elle a deux nets, `Q1.1-Q1.3` pour choisir les deux pastilles.
+
+**Boucle d'un convertisseur** : c'est le chemin où le courant s'arrête et repart d'un coup. Boost : nœud de
+commutation, diode, condensateurs de **sortie**. Buck : pastille d'entrée du circuit, condensateurs d'**entrée**.
+
+**Lire le résultat** :
+- « Borne haute » : le couplage est plus petit que ce que le calcul sait voir. Ce n'est pas une valeur.
+- À 0,2 mm, les capacités sortent 5 à 15 % trop hautes (vérifié sur une piste connue) et les couplages
+  magnétiques environ 4 % : le résultat est un peu pessimiste. Refaire avec `--maille` plus petite avant d'annoncer une valeur absolue. Un écart de moins de 10 à 20 % entre
+  deux versions d'une carte n'est pas significatif.
+- Si `--check` annonce un net `CUT` ou un `SHORT`, réduire la maille. Ne pas passer outre.
+- Deux pastilles d'une même victime derrière un filtre : la part qui tombe entre elles suppose des condensateurs
+  réduits à leur inductance, ce qui est juste en haute fréquence et pessimiste à la fréquence de découpage.
+
+Non couvert : le champ rayonné à 3 ou 10 m, les câbles, une antenne. Pour les câbles, voir `bus` et `ondulation`.
