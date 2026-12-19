@@ -42,6 +42,7 @@ Chaque constat est une piste : ouvrir le fichier et vérifier avant d'en parler.
 - Comparer toujours deux versions avec **le même modèle** : l'écart est plus fiable que la valeur.
 - Chiffrer une protection, une ferrite, un filtre ou une longueur de câble : `sim_circuit.py`, voir
   [simulations.md](simulations.md).
+- Comparer à la limite classe A ou B : `sim_rayonnement.py`, à ±10 dB.
 - Un simulateur de champ (openEMS) se justifie pour un couplage vers une mesure sensible. Il se
   lance en arrière-plan et prend des dizaines de minutes.
 

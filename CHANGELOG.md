@@ -45,6 +45,9 @@
 
 ### Added
 
+-   `sim_mesure.py`: noise and errors of a measuring channel, in volts and in the measured unit
+-   `sim_alim.py`: generic boost and buck in LTspice, linear regulators, input filters, limits on the project's own .asc files; self-test
+-   `sim_rayonnement.py`: field radiated by the board and its cables against class A or B (openEMS); self-test on a dipole
 -   `fabrication.py`: JLCPCB Gerbers, BOM and placement plotted locally and checked (fonts, order numbers, files)
 -   `serigraphie.py`: board name block with the version, and collision check of any silkscreen drawing
 -   `pcb_blocs.py`: compare two boards block by block, paste only the wanted blocks into the original text

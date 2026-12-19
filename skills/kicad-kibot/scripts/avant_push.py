@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PRIVATE = re.compile(rb"[A-Za-z]:[\\/]+Users[\\/]+(?!Public|runner)\w[\w.-]*|/(?:home|Users)/(?!runner)[\w.-]+/|"
+PRIVATE = re.compile(rb"[A-Za-z]:[\\/]+Users[\\/]+(?!Public|runner)\w[\w.-]*|/(?:home|Users)/(?!runner|cache)\w[\w.-]*/|"
                      rb"\b(?:ghp_|github_pat_|sk-)[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY")
 MAIL = re.compile(rb"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I)
 PUBLIC_MAIL = (b"noreply", b"example.", b"@users.")

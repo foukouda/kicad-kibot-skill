@@ -39,6 +39,43 @@
    "Entrée du convertisseur": {"entre": ["U1.12", "U1.11"], "fermee_par": ["C28", "C27", "C29"], "r_ohm": 100, "c_nF": 10, "limite_uV": 0.1}
   }
  },
+ "mesure": {
+  "Capteur de force": {
+   "pleine_echelle": 100, "unite": "kg", "signal_mV": 10, "plage_mV": 39, "bits": 24, "resistances_ohm": 550, "ecart_C": 10,
+   "cadences": [{"Hz": 10, "bruit_uV": 0.012}, {"Hz": 50, "bruit_uV": 0.028}], "bande_par_cadence": 0.23,
+   "perturbations_uV": {"convertisseur": 0.01},
+   "erreurs": [
+    {"nom": "Non-linéarité", "type": "linearite_ppm", "typique": 5, "max": 15},
+    {"nom": "Dérive du gain", "type": "gain_ppm_C", "typique": 1, "max": 3},
+    {"nom": "Décalage", "type": "offset_uV", "typique": 1, "max": 5, "corrigee_par": "tare"},
+    {"nom": "Fuite de la protection", "type": "fuite_nA", "typique": 0.01, "max": 1, "r_ohm": 550, "corrigee_par": "tare"}
+   ],
+   "objectif": {"bruit": 0.001, "cadence_Hz": 10, "erreur": 0.02}
+  }
+ },
+ "alim": {
+  "convertisseurs": {
+   "+6V": {"type": "boost", "entree_V": 3.3, "sortie_V": 6, "charge_mA": 50, "frequence_MHz": 1.2, "l_uH": 4.7, "rl_mohm": 80, "rds_ohm": 0.13,
+    "vf_V": 0.3, "limite_A": 2.5, "demarrage_ms": 2, "entree": [{"uF": 10, "esr_mohm": 5}], "sortie": [{"uF": 10, "esr_mohm": 5}, {"uF": 10, "esr_mohm": 5}],
+    "limites": {"ondulation_mV": 10, "crete_A": 2.5, "sortie_max_V": 7}}
+  },
+  "ldo": {
+   "+5VA": {"alimente_par": "+6V", "sortie_V": 5, "charge_mA": 50, "repos_mA": 2, "chute_V": 0.35, "rejection_dB": [[1000, 110], [100000, 80], [1200000, 75], [10000000, 50]], "limite_uV": 1}
+  },
+  "filtres": {
+   "Entrée": {"r_ohm": 100, "r_source_ohm": 175, "c_diff_nF": 100, "c_masse_nF": 10, "perturbation_MHz": 1.2, "coupure_min_Hz": 1000, "attenuation_min_dB": 40}
+  },
+  "schemas": {"LTspice/01_Exemple.asc": {"vout_max": {"max": 5.5}}}
+ },
+ "rayonnement": {
+  "classe": "B",
+  "cables": {"J1": {"longueur_m": 0.5}, "J2": {"longueur_m": 1}},
+  "sources": {
+   "Horloge du bus": {"type": "cable", "cable": "J1", "frequence_MHz": 1, "trapeze": {"amplitude": 3.3, "rapport": 0.5, "front_ns": 10}, "filtre": {"r_ohm": 100, "c_pF": 100}},
+   "Boucle du convertisseur": {"type": "boucle", "pastille": "IC2.6", "aire_mm2": 6, "frequence_MHz": 1.2, "trapeze": {"amplitude": 0.3, "rapport": 0.55, "front_ns": 5}},
+   "Noeud de commutation": {"type": "noeud", "piece": "L1", "taille_mm": [3, 6], "frequence_MHz": 1.2, "trapeze": {"amplitude": 6, "rapport": 0.45, "front_ns": 5}}
+  }
+ },
  "bus": {
   "tension_V": 3.3, "frequence_MHz": 1, "front_ns": 10, "cable_m": [0.2, 1, 2],
   "retard_max_ns": 80, "setup_ns": 10,

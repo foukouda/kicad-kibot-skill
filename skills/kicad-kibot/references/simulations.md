@@ -1,20 +1,58 @@
-# Simulations : chaleur, câbles, décharges, champ
+# Simulations : mesure, alimentation, chaleur, câbles, décharges, champ, rayonnement
 
-Trois scripts, **un seul fichier de valeurs** par carte : `Simulation/simulation.json`.
+Six scripts, **un seul fichier de valeurs** par carte : `Simulation/simulation.json`.
 
 ```
 cp assets/simulation.example.json <projet>/Simulation/simulation.json      # puis remplacer toutes les valeurs
+python -I scripts/sim_mesure.py <projet> <sortie>
+python -I scripts/sim_alim.py <projet> <sortie> [--only convertisseurs,ldo,filtres,schemas]
 python -I scripts/sim_chaleur.py <projet> <sortie>
 python -I scripts/sim_circuit.py <projet> <sortie> [--only branchement,esd,ondulation,bus]
 python -I scripts/sim_champ.py <projet> <sortie> --check
+python -I scripts/sim_rayonnement.py <projet> <sortie> --check
 ```
 
 Ils ne font que lire le projet. Code 1 si une limite est dépassée. Il faut un Python avec
-`numpy scipy pillow matplotlib`, KiCad 10 pour la chaleur, LTspice pour `branchement` et `esd`, openEMS
-pour le champ.
+`numpy scipy pillow matplotlib`, KiCad 10 pour la chaleur, LTspice pour `alim`, `branchement` et `esd`, openEMS
+pour le champ et le rayonnement. `sim_mesure.py` ne demande rien de plus que Python.
+
+**Ordre utile** : `alim` donne les `harmoniques_mA` de `ondulation` et les pertes d'un LDO pour `chaleur` ; `champ` donne les
+`perturbations_uV` de `mesure`. `--autotest` existe pour `sim_alim.py`, `sim_champ.py` et `sim_rayonnement.py` : le lancer une fois par PC.
 
 **Règle** : chaque valeur du fichier vient d'une simulation, d'une fiche technique ou d'une mesure. Ce qui
 est supposé est annoncé comme tel à l'utilisateur. Une valeur d'exemple oubliée donne un beau rapport faux.
+
+## Précision et bruit (`mesure`)
+
+Une entrée par voie de mesure. Vaut pour un pont, un shunt, un diviseur, ou une thermistance autour d'un point.
+
+| Champ | Sens |
+|---|---|
+| `pleine_echelle`, `unite`, `signal_mV` | Charge maximale, et la tension qu'elle donne **à l'entrée du convertisseur** |
+| `plage_mV`, `bits`, `bipolaire` | Plage d'entrée (pleine échelle positive) et résolution |
+| `resistances_ohm` | Toutes les résistances en série dans la boucle d'entrée : source + filtres des deux fils |
+| `cadences[]` | `Hz` et `bruit_uV` efficace du convertisseur, **au gain et au filtre choisis** ; `bande_Hz` si elle est connue |
+| `bande_par_cadence` | Bande de bruit / cadence : 0,23 pour un filtre sinc4 |
+| `erreurs[]` | `type` : `offset_uV`, `offset_uV_C`, `gain_ppm`, `gain_ppm_C`, `linearite_ppm`, `fuite_nA` (avec `r_ohm`) ; `typique`, `max` ; `corrigee_par` |
+| `objectif` | Facultatif : `bruit` (à `cadence_Hz`) et `erreur`, dans l'unité mesurée ; code 1 si dépassé |
+
+- Une valeur absente de la fiche technique s'affiche « ? » : ne pas l'inventer.
+- `corrigee_par` retire l'erreur du reste. Une dérive n'est corrigée que si l'on refait la tare **à la nouvelle température**.
+- Le capteur a ses propres erreurs (souvent les plus grandes) : les ajouter, ou dire que le calcul s'arrête à la carte.
+
+## Alimentation (`alim`)
+
+- `convertisseurs` : `type` `boost` ou `buck`, tensions, `charge_mA`, `frequence_MHz`, `l_uH`, `limite_A`, `demarrage_ms`, et les condensateurs
+  `entree` et `sortie` (valeur réelle sous tension). `comp`, `gm_uS`, `ri_ohm`, `vref_V` de la fiche technique si on les a.
+  `montee_us` : montée de l'entrée (100 par défaut). Une montée plus raide fait un pic de courant dans la bobine, même convertisseur éteint.
+- Le modèle est **générique** (courant crête, fréquence fixe) : bon pour l'ondulation et les courants, pas pour la stabilité ni le
+  rendement. Pas de mode basse consommation fidèle : `ipfm_A` saute des cycles sous ce courant.
+- `ldo` : la réjection vient de la courbe de la fiche technique (`rejection_dB` : [fréquence en Hz, dB]). Au-dessus de 1 MHz, le circuit
+  imprimé fait souvent moins bien que la courbe.
+- `filtres` : `r_ohm` et `r_source_ohm` **par fil**.
+- `schemas` : les `.asc` du projet, avec les limites de leurs `.meas`. C'est la voie à prendre dès que le fabricant donne un modèle.
+- Contrôlé : 3 % près sur huit valeurs théoriques ; boost d'OPEN_WEIGHT, pic au démarrage 1,15 A contre 1,13 A avec le modèle dédié,
+  ondulation 0,84 mV contre 0,7 mV.
 
 ## Chaleur (`chaleur`)
 
@@ -119,4 +157,25 @@ commutation, diode, condensateurs de **sortie**. Buck : pastille d'entrée du ci
 - Un convertisseur gêne une conversion sigma-delta surtout si sa fréquence tombe sur un multiple de la fréquence
   d'échantillonnage (AD7190 : 307 kHz) : le filtre numérique ne l'y enlève pas. Dire si c'est possible avec les tolérances.
 
-Non couvert : le champ rayonné à 3 ou 10 m, les câbles, une antenne. Pour les câbles, voir `bus` et `ondulation`.
+Non couvert : le champ rayonné à 3 ou 10 m et les câbles. Voir la partie suivante, `bus` et `ondulation`.
+
+## Rayonnement (`rayonnement`)
+
+La carte est un plan de masse, chaque câble un fil droit : de 30 à 300 MHz, ce sont les câbles qui rayonnent.
+
+| Champ | Sens |
+|---|---|
+| `classe` | `B` (habitation) ou `A` (industrie), limites à 10 m |
+| `cables` | Par connecteur (`J1`) : `longueur_m`. Le bord le plus proche est pris, `cote` le force (`haut`, `bas`, `gauche`, `droite`) |
+| `sources`, `type` `cable` | Un signal ou un rail qui sort par `cable`. `desequilibre` (1/7 supposé) : part de la tension qui pousse tout le câble ; `filtre` RC **à la source** du front |
+| `type` `boucle` | Boucle d'un convertisseur : `pastille`, `aire_mm2`, forme d'onde en ampères |
+| `type` `noeud` | Nœud qui commute et sa bobine : `pastille` ou `piece`, `taille_mm` de la surface au potentiel du nœud, en volts |
+
+La forme d'onde s'écrit comme pour `champ`. Avec `raw`, ajouter `front_ns` : les fronts d'un modèle LTspice sont trop raides.
+`par_condensateur` transforme la tension d'un nœud en ondulation d'un rail, à travers une capacité parasite.
+
+- **±10 dB.** Moins de 10 dB de marge = « incertain ». Ne jamais écrire « passe la CEM » : dire la marge, et que seul l'essai tranche.
+- Contrôlé : dipôle (résonance, résistance, directivité, bilan de puissance à 5 % près) ; OPEN_WEIGHT, mêmes marges que son modèle dédié à 2 dB près.
+- Une horloge compte comme permanente. La longueur du câble change tout : essayer la longueur réelle avant de filtrer.
+- Les fronts réels et le déséquilibre sont les deux suppositions qui pèsent le plus. Les faire varier d'un facteur 2 avant de conclure.
+- Absents : oscillation du nœud qui commute, appareil au bout du câble, émissions conduites, immunité.

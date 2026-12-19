@@ -542,7 +542,7 @@ def post(plan, ports, sim):
 
 # ------------------------------------------------------------------ noise and report
 
-def spectrum(s, folder):
+def spectrum(s, folder, fmax=F_MAX):
     """(frequencies, rms amplitudes) of a source, or None when the configuration gives no waveform."""
     if "raw" in s:
         from ltraw import read_raw
@@ -563,7 +563,7 @@ def spectrum(s, folder):
         if gate:                                # the part of an inductor current that goes through the diode
             u = u * (np.interp(t, d["time"], d[gate["trace"].lower()]) > gate["plus_de"])
         a = np.abs(np.fft.rfft(u)) * 2 / t.size
-        n = np.arange(1, min(int(F_MAX / f0), 500) + 1)
+        n = np.arange(1, min(int(fmax / f0), 500) + 1)
         return n * f0, np.sqrt(sum(a[n * cycles + k] ** 2 for k in (-2, -1, 0, 1, 2))) / np.sqrt(2)
     if "frequence_MHz" not in s:
         return None
@@ -571,7 +571,7 @@ def spectrum(s, folder):
     if "harmoniques" in s:                      # peak values
         a = np.array(s["harmoniques"], float)
         return f0 * np.arange(1, len(a) + 1), a / np.sqrt(2)
-    n = np.arange(1, int(F_MAX / f0) + 1)
+    n = np.arange(1, int(fmax / f0) + 1)
     if "trapeze" in s:
         q = s["trapeze"]
         return n * f0, np.sqrt(2) * q["amplitude"] * q["rapport"] * np.abs(np.sinc(n * q["rapport"]) * np.sinc(n * f0 * q["front_ns"] * 1e-9))
