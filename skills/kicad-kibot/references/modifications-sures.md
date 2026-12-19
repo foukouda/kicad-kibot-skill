@@ -33,6 +33,7 @@ Hors de ce cadre : décrire le problème et proposer, ne pas écrire.
      module `pcbnew`) dans une **copie**, puis **recoller par uuid** seulement les blocs qui ont
      changé dans le texte d'origine. Un simple chargement + `SaveBoard` n'est pas neutre (cotes
      « 69,66 » réécrites « 69.66 », `render_cache`, ordre des pastilles de certains composants).
+     `pcb_blocs.py coller` fait ce recollage et liste ce qu'il laisse de côté ; `pcb_blocs.py diff` sert de preuve.
    - En remplaçant une référence de pièce dans un bloc d'empreinte, sauter les lignes
      `(model …)` : sinon le chemin du modèle 3D change et le modèle disparaît.
 5. **Prouver** (sur la copie) :
@@ -71,6 +72,8 @@ Hors de ce cadre : décrire le problème et proposer, ne pas écrire.
   `(net …)` des vias ajoutés. Le DRC ne signale pas un via dans une pastille CMS du même net.
 - Remplissages enregistrés fracturés : `Unfracture()` une copie brute avant un test d'érosion,
   jamais deux fois. Contrôler nombre de contours, de trous et surface après chaque opération.
+- Un texte créé par script prend une police de remplacement **sans prévenir** si elle n'est pas installée :
+  vérifier avec `wx.FontEnumerator` (fait par `serigraphie.py`).
 - Placement trouvé sur une grille raster de 0.05 mm : ajouter 0.05 mm à chaque dégagement.
 - `copper_sliver` n'a pas de position dans le JSON du DRC : localiser par diff des remplissages.
 - Boucles Python pixel par pixel sur de grandes grilles : trop lentes, utiliser numpy (images intégrales).

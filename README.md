@@ -74,6 +74,7 @@ un seul endroit, listé dans [Adapter le standard à un projet](#adapter-le-stan
 | **Avancer étape par étape** | `parcours.py` suit la carte en neuf étapes, du cadrage à la carte reçue, dans un fichier `PARCOURS.md`. |
 | **Relire la carte** | `revue.py` réunit ERC, DRC et les analyses de circuit, PCB, CEM, chaleur et SPICE en une commande et un rapport. |
 | **Simuler** | `sim_chaleur.py` donne la carte des températures ; `sim_circuit.py` calcule le branchement à chaud, les décharges ESD, l'ondulation et le bus sur câble ; `sim_champ.py` calcule avec openEMS ce qu'un circuit bruyant envoie dans une piste sensible. |
+| **Commander la carte** | `fabrication.py` trace les Gerbers, fait le BOM et le placement pour JLCPCB, et refuse si une police ou un numéro de pièce manque. `serigraphie.py` écrit le nom et la version sur la carte. |
 | **Tenir le dépôt GitHub** | Formulaires d'issues, labels, jalons, modèle de PR, branches `dev` / `main`, routine de push, README généré par la CI. |
 
 Ce que le skill ne fait **pas** :
@@ -929,6 +930,44 @@ no new item
 La règle : comparer la copie modifiée avec **la même référence** prise sur les fichiers
 d'origine. Aucun type nouveau, aucun non-connecté ni écart de parité en plus.
 
+### `pcb_blocs.py`
+
+```bash
+python -I pcb_blocs.py diff AVANT.kicad_pcb APRES.kicad_pcb
+python -I pcb_blocs.py coller ORIGINAL.kicad_pcb COPIE.kicad_pcb SORTIE.kicad_pcb --couches F.SilkS [--pieces L1,C31]
+```
+
+`diff` compte les blocs retirés, ajoutés et modifiés. `coller` ne prend dans la copie que les dessins des couches
+données et les pièces nommées ; le reste du texte d'origine ne bouge pas, fins de ligne comprises.
+
+### `serigraphie.py` (avec le Python de KiCad)
+
+```bash
+python serigraphie.py cartouche COPIE.kicad_pcb --nom OPEN --nom WEIGHT --ligne AD7190 --ligne V2.0 --x 159.75 --y 82.2 --largeur 11.6
+python serigraphie.py controle CARTE.kicad_pcb [--groupe "Nom carte"]
+```
+
+Remplace le groupe « Nom carte » d'une copie par un cartouche dessiné, et signale les collisions avec les pastilles,
+les pièces, les autres textes et le bord. Code 1 s'il y en a une.
+
+### `fabrication.py`
+
+```bash
+python -I fabrication.py PROJET SORTIE [--pieces TABLE.csv] [--sans Y2,C24] [--compare ANCIEN.zip]
+```
+
+Fichiers de commande JLCPCB, voir [`fabrication.md`](skills/kicad-kibot/references/fabrication.md). Rien n'est écrit
+dans le projet. Code 1 et `DO NOT ORDER` si quelque chose manque.
+
+### `avant_push.py`
+
+```bash
+git fetch && python -I avant_push.py PROJET
+```
+
+Lit les fichiers qui vont partir et s'arrête (code 1) si la CI effacerait des lignes du README, si un chemin personnel
+ou une clé s'y trouve, ou si la branche distante a des commits faits à la main.
+
 ### `parcours.py`
 
 ```bash
@@ -1656,7 +1695,7 @@ kicad-kibot-skill/
 │  ├─ make_doc_images.py           refait les images annotées de docs/images/
 │  └─ make_logo_svg.py             refait Logos/LOGO.svg à partir du SVG d'origine du logo
 └─ skills/kicad-kibot/             ce qui est installé dans ~/.claude/skills/kicad-kibot
-   ├─ SKILL.md                     description, 10 règles d'or, quoi lire selon la demande
+   ├─ SKILL.md                     description, 11 règles d'or, quoi lire selon la demande
    ├─ references/
    │  ├─ projet-kibot.md           template KDT, ce que le standard change, lib/, feuilles, CI, README
    │  ├─ schema-style.md           style du schéma : cotes, palette, panneaux, pages de documentation
@@ -1666,12 +1705,17 @@ kicad-kibot-skill/
    │  ├─ parcours.md               les neuf étapes d'une carte
    │  ├─ revue-cem.md              revue, CEM, chaleur : trier les constats
    │  ├─ simulations.md            chaleur, câbles, décharges : remplir simulation.json
+   │  ├─ fabrication.md            commande, version, carte reçue, fiche technique
    │  └─ github-process.md         issues, labels, jalons, PR, push
    ├─ scripts/
    │  ├─ new_project.py            créer un projet ou mettre un projet au standard
    │  ├─ sch_style.py              palette, audit, scaffold, band, tab
    │  ├─ sch_preview.py            schéma → PDF → PNG
    │  ├─ kicad_check.py            ERC + DRC, comparaison avant → après
+   │  ├─ pcb_blocs.py              comparer deux cartes, recoller des blocs
+   │  ├─ serigraphie.py            cartouche du nom, collisions
+   │  ├─ fabrication.py            fichiers de commande JLCPCB
+   │  ├─ avant_push.py             contrôle avant un push
    │  ├─ parcours.py               suivi des étapes (PARCOURS.md)
    │  ├─ revue.py                  revue complète avec kicad-happy
    │  ├─ sim_chaleur.py            carte des températures (avec pcb_geometrie.py)

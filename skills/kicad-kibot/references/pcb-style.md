@@ -103,6 +103,8 @@ Cotes relevées sur les cartes. Blanc = sérigraphie pleine, rouge = vernis visi
 **Cartouche du nom de la carte** (dessus ; OPEN_TEMP, groupe « Nom carte », 13.9 × 7.85 mm) : bloc
 blanc à coins arrondis, nom en Airborne 1.6 en réserve, puis une fenêtre rouge arrondie avec une ou
 deux lignes en Arial Black 1 (circuit principal, nombre de voies), interligne 1.9 mm.
+**La dernière ligne est la version de la carte** (`V2.0`, demandé sur OPEN_WEIGHT, interligne 1.65 mm).
+`serigraphie.py cartouche` dessine ce bloc sur une copie, en polygones : plus besoin de la police ensuite.
 
 **Encadré d'information** (dessous ; OPEN_TEMP « SONDES NTC », 11.9 × 7.1 mm) : la même forme, titre
 en Arial Black 1 en réserve, deux lignes dans la fenêtre. Pour ce qu'il faut savoir au moment de
@@ -169,9 +171,13 @@ open hardware `OSHW-Logo_7.5x8mm_SilkScreen`, copié dans la bibliothèque du pr
 (sinon la parité DRC signale `extra_footprint`). Côte à côte, ~1 mm d'écart, quand la place existe ;
 sinon séparés (OPEN_TEMP).
 
+**Ce qu'une étiquette affirme se vérifie dans la netlist, pas d'après l'ancienne sérigraphie** : sur OPEN_WEIGHT,
+`CELL 1` et `CELL 2` étaient inversés depuis le début. Pareil pour un repère de sens : point d'une bobine = début
+de l'enroulement (à relier au nœud qui commute), cathode, broche 1. Lire la fiche technique du fabricant.
+
 Ranger chaque élément dans un **groupe KiCad nommé** (« Nom carte », « Tableau valeurs »,
 « Tableau versions », « Etiquettes TP »…) : il se déplace d'un bloc et se retrouve par son nom.
-Place libre trouvée par rasterisation des obstacles (ne pas recouvrir de composant).
+Place libre trouvée par rasterisation des obstacles (ne pas recouvrir de composant) ; contrôle final : `serigraphie.py controle`.
 
 ## Plans de cuivre
 

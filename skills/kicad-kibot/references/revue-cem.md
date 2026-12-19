@@ -33,7 +33,10 @@ Chaque constat est une piste : ouvrir le fichier et vérifier avant d'en parler.
   côté de l'horloge, blindage, filtre du côté qui **émet** le front (série + condensateur à la source).
 - **Puis les entrées** : protection ESD entre le connecteur et le circuit, masse courte, et vérifier
   ce qu'elle coûte (fuite sur une mesure, capacité sur un bus : recalculer la fréquence maximale).
-- **Puis les convertisseurs** : boucle chaude courte, nœud qui commute petit, emplacement RC non monté.
+- **Puis les convertisseurs** : boucle chaude courte, nœud qui commute petit, emplacement RC prévu dès le schéma.
+  Pour un nœud de commutation bruyant, dans l'ordre : réduire son cuivre, tourner la bobine (début de l'enroulement
+  côté nœud : la couche extérieure le blinde), monter le RC, puis seulement un capot. Départ du RC sur OPEN_WEIGHT :
+  4,7 Ω + 470 pF, à ajuster à la mesure. Il coûte C × V² × f (6 V, 1,2 MHz : 20 mW), à ajouter au calcul de chaleur.
 - Donner une marge **avec son incertitude** (±10 dB pour un calcul analytique) et les hypothèses :
   longueur de câble, temps de montée, impédance de la source.
 - Comparer toujours deux versions avec **le même modèle** : l'écart est plus fiable que la valeur.

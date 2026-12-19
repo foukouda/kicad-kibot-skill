@@ -108,4 +108,15 @@ commutation, diode, condensateurs de **sortie**. Buck : pastille d'entrée du ci
 - Deux pastilles d'une même victime derrière un filtre : la part qui tombe entre elles suppose des condensateurs
   réduits à leur inductance, ce qui est juste en haute fréquence et pessimiste à la fréquence de découpage.
 
+**Ce qui est vérifié, et ce qui ne l'est pas** (décembre 2026) :
+- Vérifié : deux pistes de valeur connue (`--autotest`), et le couplage vers les pistes des connecteurs d'OPEN_WEIGHT,
+  à 12 % près d'un autre modèle openEMS de la même carte.
+- **Non expliqué** : sur les broches de l'AD7190, au milieu de la carte, le script donne un couplage nettement plus
+  faible que cet autre modèle. Tant que l'écart n'est pas compris ou mesuré, ne pas annoncer ses valeurs
+  absolues comme un « pire cas » : s'en servir pour comparer deux routages, et donner la valeur la plus sévère.
+- La fuite d'une `bobine` blindée n'est pas dans sa fiche technique : donner le résultat sans fuite, puis la borne
+  haute où toute l'énergie fuit.
+- Un convertisseur gêne une conversion sigma-delta surtout si sa fréquence tombe sur un multiple de la fréquence
+  d'échantillonnage (AD7190 : 307 kHz) : le filtre numérique ne l'y enlève pas. Dire si c'est possible avec les tolérances.
+
 Non couvert : le champ rayonné à 3 ou 10 m, les câbles, une antenne. Pour les câbles, voir `bus` et `ondulation`.

@@ -26,8 +26,8 @@ python -I scripts/parcours.py <projet> --reopen 4 --note "routage J2 repris"
 | 5. Revue | Lancer la revue, trier chaque ligne | `revue.py`, [revue-cem.md](revue-cem.md) | Chaque erreur est corrigée ou expliquée |
 | 6. CEM | Câbles, ESD, boucles, retours de masse | `revue.py --only emc`, `sim_circuit.py`, `sim_champ.py`, [revue-cem.md](revue-cem.md) | Marge et incertitude écrites, essais labo listés |
 | 7. Chaleur | Pertes par pièce, point chaud, effet sur la mesure | `sim_chaleur.py`, [simulations.md](simulations.md) | Point chaud sous la limite au pire cas |
-| 8. Fabrication | Stock, références, Gerbers, notes de fabrication | skills `bom`, `lcsc`, `jlcpcb` ou `pcbway` de kicad-happy, CI KiBot | L'utilisateur valide la commande |
-| 9. Carte reçue | Mesurer, comparer aux calculs | Formulaire d'issue « carte reçue » | Écarts notés en issues |
+| 8. Fabrication | Version sur la carte, stock, références, Gerbers | `fabrication.py`, [fabrication.md](fabrication.md), skills `bom`, `lcsc`, `jlcpcb` ou `pcbway` de kicad-happy | L'utilisateur valide la commande |
+| 9. Carte reçue | Mesurer, comparer aux calculs | Liste de [fabrication.md](fabrication.md), formulaire d'issue « carte reçue » | Écarts notés en issues |
 
 ## Répartition avec kicad-happy
 

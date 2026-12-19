@@ -45,6 +45,12 @@
 
 ### Added
 
+-   `fabrication.py`: JLCPCB Gerbers, BOM and placement plotted locally and checked (fonts, order numbers, files)
+-   `serigraphie.py`: board name block with the version, and collision check of any silkscreen drawing
+-   `pcb_blocs.py`: compare two boards block by block, paste only the wanted blocks into the original text
+-   `avant_push.py`: README lines the CI would erase, personal paths and keys, stale Gerbers, remote commits
+-   references/fabrication.md (order, version, first measurements, data sheet); lessons from OPEN_WEIGHT V2.0 in
+    the other sheets, with what `sim_champ.py` has not proved yet
 -   Nine-step path for a board: `parcours.py` keeps `PARCOURS.md` in the project, references/parcours.md
     says what each step needs and when it is finished
 -   `revue.py`: ERC/DRC and the kicad-happy analysers (circuit, PCB, cross, EMC, heat, SPICE) in one

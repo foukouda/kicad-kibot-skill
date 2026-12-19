@@ -50,6 +50,7 @@ empilée, sinon elles restent ouvertes. GitHub marque alors toutes les PR fusion
 
 ```
 git fetch
+python -I scripts/avant_push.py <projet>        (aucun STOP ; dépôt public : rien de personnel ne sort)
 git pull --ff-only origin dev          (annuler d'abord une réécriture locale du .kicad_pro par KiCad, GIT_HASH_*)
 git commit …
 git merge -s ours origin/main -m "Merge origin/main into dev (keep dev's generated outputs)"
@@ -57,6 +58,11 @@ git push origin dev
 git push origin dev:main               (vérifier : git merge-base --is-ancestor origin/main dev)
 ```
 
+- **Un push de carte dure plusieurs minutes** et peut ne rien afficher pendant une minute : le lancer en arrière-plan,
+  sans limite de temps. S'il est coupé, comparer `git ls-remote origin` au commit local avant de le relancer.
+- Ne pas commiter `.kicad_prl` (réglages de fenêtres).
+- Ne pas pousser pendant que la CI tourne sur la même branche : elle commite à la fin. Une fois qu'elle a fini,
+  relire le README **publié** : c'est lui que les gens voient.
 - Jamais de force push. Jamais de tag sans demande (un tag `X.Y.Z` lance la release).
 - Gros fichiers non suivis (vidéos de présentation de plusieurs dizaines de Mo) : demander avant
   de les ajouter à l'historique.

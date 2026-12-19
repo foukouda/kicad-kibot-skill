@@ -68,6 +68,8 @@ kicad-cli pcb render -o <png> --side bottom -w 3200 -h 3600 <copie>.kicad_pcb
 - Avant/après de sérigraphie : deux rendus au même cadrage, recadrés sur la zone, côte à côte.
   Avant/après de cuivre : une image par couche. Plusieurs couches → une page de comparaison avec
   un onglet par couche et les modes Avant / Après / Rideau / Clignoter.
+- **Pièce sans modèle 3D** : comparer les empreintes sans ligne `(model` et les fichiers absents de `lib/3d_models/`.
+  Prendre un corps de mêmes dimensions que la fiche technique, copié dans `lib/3d_models/`, et le dire.
 - **Couleurs du stackup, sans les changer** : vernis rouge, sérigraphie blanche. Plus de rendu bleu.
 
 ## Animation 3D du README
