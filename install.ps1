@@ -17,4 +17,7 @@ if (Test-Path $dst) {
 }
 Copy-Item -Recurse $src $dst
 Write-Output "kicad-kibot installed in $dst"
+Write-Output "Review (revue.py) also needs the kicad-happy plugin:"
+Write-Output "  claude plugin marketplace add aklofas/kicad-happy"
+Write-Output "  claude plugin install kicad-happy@kicad-happy"
 Write-Output "Scripts: python -I `"$dst\scripts\new_project.py`" --help"

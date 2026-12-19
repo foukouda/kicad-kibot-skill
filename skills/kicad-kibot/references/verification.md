@@ -17,6 +17,8 @@ parité, et sort en code 1 si un élément apparaît. Une PR donne les comptes a
   PCB** en l'appelant valeur du symbole ; lire la vraie valeur du symbole dans la netlist.
 - `kicad-cli` : `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` (ou `$KICAD_CLI`).
 
+Pour une revue complète (circuit, PCB, CEM, chaleur) : `revue.py`, voir [revue-cem.md](revue-cem.md).
+
 ## Netlist (vérifier la doc et les connexions)
 
 ```

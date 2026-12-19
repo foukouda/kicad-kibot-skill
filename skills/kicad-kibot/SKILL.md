@@ -1,6 +1,6 @@
 ---
 name: kicad-kibot
-description: Standard OPEN THRUST LAB pour les projets KiCad 10 + KiBot (template KDT_Hierarchical_KiBot) — démarrer un projet ou mettre un projet existant au standard, style graphique du schéma (A3, bandeaux rouges, panneaux DESCRIPTION / DESIGN NOTE / LAYOUT NOTE / CALCULS & BUDGET / TEST POINTS) et du PCB (sérigraphie en réserve, pastilles de test, couleurs des nets, tableau de versions), CI GitHub KiCad 10, README généré, process d'issues, et les règles pour modifier un .kicad_sch ou un .kicad_pcb sans casser le travail de l'utilisateur (avant/après, preuve ERC/DRC). À charger avant de créer, restyler, vérifier, documenter ou modifier un projet KiCad, sa configuration KiBot ou son dépôt GitHub.
+description: Standard OPEN THRUST LAB pour les projets KiCad 10 + KiBot (template KDT_Hierarchical_KiBot) — démarrer un projet ou mettre un projet existant au standard, style graphique du schéma (A3, bandeaux rouges, panneaux DESCRIPTION / DESIGN NOTE / LAYOUT NOTE / CALCULS & BUDGET / TEST POINTS) et du PCB (sérigraphie en réserve, pastilles de test, couleurs des nets, tableau de versions), CI GitHub KiCad 10, README généré, process d'issues, parcours étape par étape (PARCOURS.md), revue de carte en une commande (ERC/DRC, circuit, PCB, CEM, chaleur, SPICE, avec les analyseurs de kicad-happy), et les règles pour modifier un .kicad_sch ou un .kicad_pcb sans casser le travail de l'utilisateur (avant/après, preuve ERC/DRC). À charger avant de créer, restyler, vérifier, simuler, documenter ou modifier un projet KiCad, pour une question de CEM / marquage CE ou de chaleur sur une carte, pour « où en est la carte » ou « étape suivante », sa configuration KiBot ou son dépôt GitHub.
 ---
 
 # KiCad 10 + KiBot : le standard OPEN THRUST LAB
@@ -41,6 +41,16 @@ OPEN_WEIGHT pour un encadré de câblage.
 10. **Ne pas reproposer ce qui a été refusé** : le via stitching GND a été refusé deux fois sur
     OPEN_PHASE. Sans demande précise (où, quelle densité), ne pas le proposer.
 
+## Le parcours
+
+1 Cadrage et projet → 2 Schéma → 3 Simulation du circuit → 4 PCB → 5 Revue → 6 CEM → 7 Chaleur →
+8 Fabrication → 9 Carte reçue.
+
+Au début d'une session sur une carte, lancer `parcours.py <projet>` pour savoir où elle en est. Si
+`PARCOURS.md` n'existe pas, proposer de le créer. **Une étape à la fois** : la faire, montrer la preuve,
+attendre le « valide », la fermer, annoncer la suivante. Une demande ponctuelle se traite sans imposer
+le parcours. Détail de chaque étape : [parcours.md](references/parcours.md).
+
 ## Quoi lire selon la demande
 
 | Demande | Lire | Script |
@@ -50,6 +60,8 @@ OPEN_WEIGHT pour un encadré de câblage.
 | Sérigraphie, couleurs, plans, tableau, logos du PCB | [pcb-style.md](references/pcb-style.md) puis [modifications-sures.md](references/modifications-sures.md) | — |
 | Toute écriture dans un `.kicad_sch` / `.kicad_pcb` | [modifications-sures.md](references/modifications-sures.md) | `kicad_check.py` |
 | Vérifier, montrer un avant/après, rendre en 3D | [verification.md](references/verification.md) | `kicad_check.py`, `sch_preview.py` |
+| Où en est la carte, étape suivante | [parcours.md](references/parcours.md) | `parcours.py` |
+| Revue avant fabrication, CEM, marquage CE, ESD, chaleur | [revue-cem.md](references/revue-cem.md) | `revue.py` |
 | Issues, PR, branches, push | [github-process.md](references/github-process.md) | `.github/github_setup.py` du projet |
 
 ## Scripts (dossier `scripts/`, Python 3.10+, lancer avec `python -I`)
@@ -61,6 +73,8 @@ OPEN_WEIGHT pour un encadré de câblage.
 | `sch_style.py scaffold FEUILLE -o SORTIE` | Ajoute la colonne de notes et le panneau TEST POINTS (couleurs et cotes exactes) ; `--lang en` pour une carte en anglais. `band` et `tab` ajoutent un bandeau ou un onglet de voie. |
 | `sch_preview.py PROJET SORTIE [--pages 4,5] [--words]` | PDF puis PNG des feuilles, sur une copie. `--words` donne la position de chaque mot (chevauchements). |
 | `kicad_check.py PROJET --save avant.json` puis `--compare avant.json` | ERC + DRC avec parité schéma/PCB, comptés par type ; code 1 si un élément apparaît. |
+| `parcours.py PROJET [--init] [--done N --note …]` | Suivi des neuf étapes dans `PARCOURS.md`. |
+| `revue.py PROJET SORTIE [--only emc] [--spice] [--compare revue.json]` | ERC/DRC + analyseurs de kicad-happy en une commande ; rapport `revue.md`, comparaison avant/après. Demande le plugin kicad-happy. |
 
 ## Façon de travailler
 

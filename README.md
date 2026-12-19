@@ -71,6 +71,8 @@ un seul endroit, listé dans [Adapter le standard à un projet](#adapter-le-stan
 | **Garder le même style** | Les fiches donnent les cotes, couleurs et polices exactes du schéma et du PCB. `sch_style.py` contrôle une feuille et pose les panneaux de notes. |
 | **Modifier sans casser** | Une méthode pas à pas pour écrire dans un `.kicad_sch` ou un `.kicad_pcb` : copie de travail, avant/après en image, validation de l'utilisateur, recollage des seuls blocs modifiés. |
 | **Prouver chaque changement** | `kicad_check.py` compare l'ERC et le DRC avant et après. La netlist, les tracés par couche et les aperçus PDF/PNG complètent la preuve. |
+| **Avancer étape par étape** | `parcours.py` suit la carte en neuf étapes, du cadrage à la carte reçue, dans un fichier `PARCOURS.md`. |
+| **Relire la carte** | `revue.py` réunit ERC, DRC et les analyses de circuit, PCB, CEM, chaleur et SPICE en une commande et un rapport. |
 | **Tenir le dépôt GitHub** | Formulaires d'issues, labels, jalons, modèle de PR, branches `dev` / `main`, routine de push, README généré par la CI. |
 
 Ce que le skill ne fait **pas** :
@@ -92,6 +94,7 @@ Ce que le skill ne fait **pas** :
 | Accès à github.com | — | `new_project.py` clone le template KDT à chaque création | pour créer un projet |
 | [PyMuPDF](https://pymupdf.readthedocs.io/) | — | `sch_preview.py` (PDF → PNG) : `pip install pymupdf` | pour les aperçus |
 | [GitHub CLI](https://cli.github.com/) `gh` | — | créer le dépôt, `github_setup.py`, ouvrir les PR | pour le process GitHub |
+| Plugin [kicad-happy](https://github.com/aklofas/kicad-happy) | testé avec 3.0.2 | les analyses de `revue.py` et les recherches de pièces : `claude plugin marketplace add aklofas/kicad-happy` puis `claude plugin install kicad-happy@kicad-happy` | pour la revue |
 | Docker | — | lancer KiBot en local avec `kibot_launch.sh` | non |
 | [uv](https://docs.astral.sh/uv/) (`uvx`) | — | le serveur MCP `kicad-mcp-pro` déclaré dans `.mcp.json` | non |
 | PyYAML | — | valider les formulaires d'issues après une modification | non |
@@ -922,6 +925,29 @@ no new item
 La règle : comparer la copie modifiée avec **la même référence** prise sur les fichiers
 d'origine. Aucun type nouveau, aucun non-connecté ni écart de parité en plus.
 
+### `parcours.py`
+
+```bash
+python -I parcours.py PROJET --init [--start 5]          # crée PARCOURS.md
+python -I parcours.py PROJET                             # où en est la carte
+python -I parcours.py PROJET --done 5 --note "preuve"    # ferme une étape
+python -I parcours.py PROJET --reopen 4 --note "raison"  # la rouvre, avec les suivantes déjà fermées
+```
+
+Les neuf étapes sont décrites dans [`parcours.md`](skills/kicad-kibot/references/parcours.md).
+
+### `revue.py`
+
+```bash
+python -I revue.py PROJET SORTIE [--only emc,thermal] [--spice] [--market eu]
+python -I revue.py COPIE SORTIE2 --compare SORTIE/revue.json
+```
+
+Écrit `revue.md` (à lire), `revue.json` (à comparer) et le rapport brut de chaque analyseur dans
+`SORTIE`, jamais dans le projet. Code 1 si la comparaison trouve un nouvel élément, 2 si une analyse
+n'a pas pu se faire. Les constats sont des pistes à vérifier :
+[`revue-cem.md`](skills/kicad-kibot/references/revue-cem.md) dit comment les trier.
+
 ### `tools/make_skeleton.py` (dans le dépôt seulement)
 
 Refait `assets/skeleton/` à partir d'un projet vide au style maison. Voir
@@ -1618,12 +1644,16 @@ kicad-kibot-skill/
    │  ├─ pcb-style.md              style du PCB : couleurs, polices, éléments, plans, règles
    │  ├─ modifications-sures.md    ce qui est permis, déroulé, pièges KiCad 10 et Windows
    │  ├─ verification.md           ERC/DRC, netlist, aperçus, rendus 3D, animation
+   │  ├─ parcours.md               les neuf étapes d'une carte
+   │  ├─ revue-cem.md              revue, CEM, chaleur : trier les constats
    │  └─ github-process.md         issues, labels, jalons, PR, push
    ├─ scripts/
    │  ├─ new_project.py            créer un projet ou mettre un projet au standard
    │  ├─ sch_style.py              palette, audit, scaffold, band, tab
    │  ├─ sch_preview.py            schéma → PDF → PNG
-   │  └─ kicad_check.py            ERC + DRC, comparaison avant → après
+   │  ├─ kicad_check.py            ERC + DRC, comparaison avant → après
+   │  ├─ parcours.py               suivi des étapes (PARCOURS.md)
+   │  └─ revue.py                  revue complète avec kicad-happy
    └─ assets/
       ├─ LICENSE-CERN-OHL-P-2.0.txt   licence des cartes
       ├─ dru/                          règles des fabricants (un fichier par choix de --fab)
@@ -1791,4 +1821,5 @@ Voir [CHANGELOG.md](CHANGELOG.md).
 Skill, scripts et documentation : MIT (voir [LICENSE](LICENSE)). Les fichiers de configuration
 KiBot et la CI dérivent de [KDT_Hierarchical_KiBot](https://github.com/nguyen-v/KDT_Hierarchical_KiBot)
 de Nguyen Vincent (MIT). Le texte de la CERN-OHL-P v2 est fourni pour les cartes créées avec le
-skill. Le logo INGÉNIERIE FRANCE appartient à OPEN THRUST LAB.
+skill. `revue.py` appelle [kicad-happy](https://github.com/aklofas/kicad-happy) d'Andrew Klofas (MIT), installé à part : son
+code n'est pas copié ici. Le logo INGÉNIERIE FRANCE appartient à OPEN THRUST LAB.

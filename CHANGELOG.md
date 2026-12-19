@@ -4,6 +4,7 @@
 
 ### Changed
 
+-   `kicad_check.py` also finds a per-user KiCad install (`%LOCALAPPDATA%\Programs\KiCad`)
 -   House board colours are now red `#A0141CF0` with white silkscreen, as on the finished boards:
     skeleton stackup and fabrication notes, `kibot_globals.yaml`, make_skeleton.py, references and
     README. Renders and animations use the real board colours (no blue copy any more)
@@ -44,6 +45,10 @@
 
 ### Added
 
+-   Nine-step path for a board: `parcours.py` keeps `PARCOURS.md` in the project, references/parcours.md
+    says what each step needs and when it is finished
+-   `revue.py`: ERC/DRC and the kicad-happy analysers (circuit, PCB, cross, EMC, heat, SPICE) in one
+    command, one report, before/after comparison; references/revue-cem.md tells how to sort the findings
 -   `Logos/LOGO.svg`: vector README header logo, built from the original SVG by
     `tools/make_logo_svg.py`, same look and framing as LOGO.png (kept for KiBot's HTML page);
     the original logo SVGs are kept in `logo/`

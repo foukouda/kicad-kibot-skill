@@ -25,6 +25,7 @@ from pathlib import Path
 def kicad_cli():
     for c in (os.environ.get("KICAD_CLI"), shutil.which("kicad-cli"),
               r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe",
+              os.path.expandvars(r"%LOCALAPPDATA%\Programs\KiCad\10.0\bin\kicad-cli.exe"),
               "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli", "/usr/bin/kicad-cli"):
         if c and Path(c).exists():
             return c
