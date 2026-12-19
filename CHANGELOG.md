@@ -49,6 +49,9 @@
     says what each step needs and when it is finished
 -   `revue.py`: ERC/DRC and the kicad-happy analysers (circuit, PCB, cross, EMC, heat, SPICE) in one
     command, one report, before/after comparison; references/revue-cem.md tells how to sort the findings
+-   `sim_chaleur.py` (temperature map from the real copper) and `sim_circuit.py` (hot plug, ESD, converter
+    ripple in the cable, bus over a cable): the values of a board are in one `Simulation/simulation.json`,
+    started from assets/simulation.example.json; references/simulations.md
 -   `Logos/LOGO.svg`: vector README header logo, built from the original SVG by
     `tools/make_logo_svg.py`, same look and framing as LOGO.png (kept for KiBot's HTML page);
     the original logo SVGs are kept in `logo/`

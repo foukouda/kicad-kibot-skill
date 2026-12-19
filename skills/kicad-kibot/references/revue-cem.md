@@ -37,6 +37,8 @@ Chaque constat est une piste : ouvrir le fichier et vérifier avant d'en parler.
 - Donner une marge **avec son incertitude** (±10 dB pour un calcul analytique) et les hypothèses :
   longueur de câble, temps de montée, impédance de la source.
 - Comparer toujours deux versions avec **le même modèle** : l'écart est plus fiable que la valeur.
+- Chiffrer une protection, une ferrite, un filtre ou une longueur de câble : `sim_circuit.py`, voir
+  [simulations.md](simulations.md).
 - Un simulateur de champ (openEMS) se justifie pour un couplage vers une mesure sensible. Il se
   lance en arrière-plan et prend des dizaines de minutes.
 
@@ -48,9 +50,8 @@ Chaque constat est une piste : ouvrir le fichier et vérifier avant d'en parler.
    les pertes : ce n'est pas un feu vert.
 3. Pour une carte de mesure, regarder aussi l'**écart** de température entre les deux broches d'une
    entrée (tension thermoélectrique) et le temps de chauffe avant la tare.
-4. Si un calcul aux éléments finis est fait : contrôler le bilan (puissance sortie = puissance
-   entrée), un cas à solution connue, et deux maillages. Un point chaud qui monte encore quand on
-   affine n'est pas convergé : le dire.
+4. Carte complète des températures : `sim_chaleur.py`, voir [simulations.md](simulations.md). Un point chaud
+   qui monte encore quand on affine le maillage n'est pas convergé : le dire.
 
 ## Ce qu'on rend à l'utilisateur
 

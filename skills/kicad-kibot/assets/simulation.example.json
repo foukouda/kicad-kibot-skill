@@ -1,0 +1,32 @@
+{
+ "chaleur": {
+  "ambiante_C": 25,
+  "cas": [
+   {"nom": "Air libre", "h": 10, "pertes_mW": {"U1": 120, "U2.9": 250, "D1": 8}},
+   {"nom": "Petit boîtier fermé", "h": 5, "pertes_mW": {"U1": 120, "U2.9": 250, "D1": 8}}
+  ],
+  "limites_C": {"U1": 85, "U2": 85},
+  "paires": [["J2.1", "J2.2"]]
+ },
+ "alimentation": {
+  "tension_V": 3.3, "r_source_ohm": 0.02, "cable_m": [0.2, 1],
+  "ferrite": {"l_uH": 1.2, "r_ohm": 600, "rdc_ohm": 0.15},
+  "condensateurs": [{"uF": 10, "esr_mohm": 5}, {"uF": 1, "esr_mohm": 10}],
+  "charge_ohm": 50, "limite_V": 5.5
+ },
+ "ondulation": {"frequence_MHz": 1.2, "harmoniques_mA": [75, 25, 2]},
+ "esd": {
+  "niveau_kV": 4, "limite_A": 1,
+  "tvs": {"vf_V": 6, "r_ohm": 0.4, "l_nH": 0.5},
+  "broches": {
+   "J1 bus": {"rail_V": 3.3, "reseau": ["Lt p a 3n", "R1 a b 100", "Lu b q 5n", "Cp q 0 5p"]},
+   "J2 mesure": {"rail_V": 5, "reseau": ["Lt p a 3.5n", "R1 a b 100", "X1 b 0 cap c=10n", "Lu b q 2.5n", "Cp q 0 5p"]}
+  }
+ },
+ "bus": {
+  "tension_V": 3.3, "frequence_MHz": 1, "front_ns": 10, "cable_m": [0.2, 1, 2],
+  "retard_max_ns": 80, "setup_ns": 10,
+  "sortie_carte": {"r_ohm": 150, "c_pF": 17},
+  "filtre_hote": {"r_ohm": 100, "c_pF": 100}
+ }
+}

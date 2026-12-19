@@ -62,6 +62,7 @@ le parcours. Détail de chaque étape : [parcours.md](references/parcours.md).
 | Vérifier, montrer un avant/après, rendre en 3D | [verification.md](references/verification.md) | `kicad_check.py`, `sch_preview.py` |
 | Où en est la carte, étape suivante | [parcours.md](references/parcours.md) | `parcours.py` |
 | Revue avant fabrication, CEM, marquage CE, ESD, chaleur | [revue-cem.md](references/revue-cem.md) | `revue.py` |
+| Simuler : chaleur, branchement à chaud, décharge ESD, ferrite, bus sur câble | [simulations.md](references/simulations.md) | `sim_chaleur.py`, `sim_circuit.py` |
 | Issues, PR, branches, push | [github-process.md](references/github-process.md) | `.github/github_setup.py` du projet |
 
 ## Scripts (dossier `scripts/`, Python 3.10+, lancer avec `python -I`)
@@ -75,6 +76,8 @@ le parcours. Détail de chaque étape : [parcours.md](references/parcours.md).
 | `kicad_check.py PROJET --save avant.json` puis `--compare avant.json` | ERC + DRC avec parité schéma/PCB, comptés par type ; code 1 si un élément apparaît. |
 | `parcours.py PROJET [--init] [--done N --note …]` | Suivi des neuf étapes dans `PARCOURS.md`. |
 | `revue.py PROJET SORTIE [--only emc] [--spice] [--compare revue.json]` | ERC/DRC + analyseurs de kicad-happy en une commande ; rapport `revue.md`, comparaison avant/après. Demande le plugin kicad-happy. |
+| `sim_chaleur.py PROJET SORTIE` | Carte des températures sur le vrai cuivre, à partir des pertes écrites dans `Simulation/simulation.json`. |
+| `sim_circuit.py PROJET SORTIE [--only esd,bus]` | Branchement à chaud, décharge ESD, ondulation dans le câble, bus sur câble ; même fichier de valeurs. |
 
 ## Façon de travailler
 

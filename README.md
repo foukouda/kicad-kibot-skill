@@ -73,6 +73,7 @@ un seul endroit, listé dans [Adapter le standard à un projet](#adapter-le-stan
 | **Prouver chaque changement** | `kicad_check.py` compare l'ERC et le DRC avant et après. La netlist, les tracés par couche et les aperçus PDF/PNG complètent la preuve. |
 | **Avancer étape par étape** | `parcours.py` suit la carte en neuf étapes, du cadrage à la carte reçue, dans un fichier `PARCOURS.md`. |
 | **Relire la carte** | `revue.py` réunit ERC, DRC et les analyses de circuit, PCB, CEM, chaleur et SPICE en une commande et un rapport. |
+| **Simuler** | `sim_chaleur.py` donne la carte des températures ; `sim_circuit.py` calcule le branchement à chaud, les décharges ESD, l'ondulation et le bus sur câble. |
 | **Tenir le dépôt GitHub** | Formulaires d'issues, labels, jalons, modèle de PR, branches `dev` / `main`, routine de push, README généré par la CI. |
 
 Ce que le skill ne fait **pas** :
@@ -95,6 +96,8 @@ Ce que le skill ne fait **pas** :
 | [PyMuPDF](https://pymupdf.readthedocs.io/) | — | `sch_preview.py` (PDF → PNG) : `pip install pymupdf` | pour les aperçus |
 | [GitHub CLI](https://cli.github.com/) `gh` | — | créer le dépôt, `github_setup.py`, ouvrir les PR | pour le process GitHub |
 | Plugin [kicad-happy](https://github.com/aklofas/kicad-happy) | testé avec 3.0.2 | les analyses de `revue.py` et les recherches de pièces : `claude plugin marketplace add aklofas/kicad-happy` puis `claude plugin install kicad-happy@kicad-happy` | pour la revue |
+| numpy, scipy, pillow, matplotlib | — | les deux simulations : `pip install numpy scipy pillow matplotlib` | pour simuler |
+| [LTspice](https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html) | 24 ou plus | `sim_circuit.py` : branchement à chaud et décharges | pour ces deux calculs |
 | Docker | — | lancer KiBot en local avec `kibot_launch.sh` | non |
 | [uv](https://docs.astral.sh/uv/) (`uvx`) | — | le serveur MCP `kicad-mcp-pro` déclaré dans `.mcp.json` | non |
 | PyYAML | — | valider les formulaires d'issues après une modification | non |
@@ -948,6 +951,18 @@ python -I revue.py COPIE SORTIE2 --compare SORTIE/revue.json
 n'a pas pu se faire. Les constats sont des pistes à vérifier :
 [`revue-cem.md`](skills/kicad-kibot/references/revue-cem.md) dit comment les trier.
 
+### `sim_chaleur.py` et `sim_circuit.py`
+
+```bash
+cp assets/simulation.example.json PROJET/Simulation/simulation.json    # puis mettre les valeurs de la carte
+python -I sim_chaleur.py PROJET SORTIE
+python -I sim_circuit.py PROJET SORTIE [--only branchement,esd,ondulation,bus]
+```
+
+Les deux ne font que lire le projet et sortent en code 1 si une limite est dépassée. Le fichier de
+valeurs et les limites de chaque calcul sont décrits dans
+[`simulations.md`](skills/kicad-kibot/references/simulations.md).
+
 ### `tools/make_skeleton.py` (dans le dépôt seulement)
 
 Refait `assets/skeleton/` à partir d'un projet vide au style maison. Voir
@@ -1646,6 +1661,7 @@ kicad-kibot-skill/
    │  ├─ verification.md           ERC/DRC, netlist, aperçus, rendus 3D, animation
    │  ├─ parcours.md               les neuf étapes d'une carte
    │  ├─ revue-cem.md              revue, CEM, chaleur : trier les constats
+   │  ├─ simulations.md            chaleur, câbles, décharges : remplir simulation.json
    │  └─ github-process.md         issues, labels, jalons, PR, push
    ├─ scripts/
    │  ├─ new_project.py            créer un projet ou mettre un projet au standard
@@ -1653,9 +1669,12 @@ kicad-kibot-skill/
    │  ├─ sch_preview.py            schéma → PDF → PNG
    │  ├─ kicad_check.py            ERC + DRC, comparaison avant → après
    │  ├─ parcours.py               suivi des étapes (PARCOURS.md)
-   │  └─ revue.py                  revue complète avec kicad-happy
+   │  ├─ revue.py                  revue complète avec kicad-happy
+   │  ├─ sim_chaleur.py            carte des températures (avec pcb_geometrie.py)
+   │  └─ sim_circuit.py            branchement à chaud, ESD, ondulation, bus (avec ltraw.py)
    └─ assets/
       ├─ LICENSE-CERN-OHL-P-2.0.txt   licence des cartes
+      ├─ simulation.example.json       valeurs à remplir pour les simulations
       ├─ dru/                          règles des fabricants (un fichier par choix de --fab)
       ├─ skeleton/                     les dix feuilles A3, la carte vide, lib/ (H1-H4 M3)
       └─ overlay/                      fichiers copiés dans chaque projet (CI, KiBot, README, issues…)
