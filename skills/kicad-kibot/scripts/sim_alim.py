@@ -190,7 +190,7 @@ def filters(cfg):
 
 
 def measures(log):
-    """{name: value} of the .meas lines. 'x=3 AT 0.005' gives the moment, 'x=4.6 at 0.02' gives the value."""
+    """{name: value, or list of values with .step} of the .meas lines. 'x=3 AT 0.005' gives the moment, 'x=4.6 at 0.02' gives the value."""
     raw = log.read_bytes()
     text = raw.decode("utf-16" if raw[:2] == b"\xff\xfe" else "utf-16-le" if b"\0" in raw[:200] else "utf-8", "replace")
     number, out = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", {}
@@ -200,6 +200,12 @@ def measures(log):
         val = re.search(rf".*=\s*\(?({number})", re.split(r" FROM | at | AT ", s)[0])
         if at or db or val:
             out[m[1].lower()] = float((at or db or val)[1])
+    # with .step, one table per measure; its second column holds the value, or the moment for a WHEN
+    for m in re.finditer(r"^Measurement: (\w+)\n(.*)\n((?:\s*\d+\s.*\n?)+)", text.replace("\r", ""), re.M):
+        col = 1
+        values = [re.search(rf"^\(?({number})", x.split("\t")[col].strip()) for x in m[3].splitlines() if len(x.split("\t")) > col]
+        if values and all(values):
+            out[m[1].lower()] = [float(v[1]) for v in values]
     return out
 
 
@@ -231,8 +237,10 @@ def schematics(cfg, folder, out, keep):
             data[file] = got
             for n, q in lim.items():
                 v = got.get(n.lower())
-                bad = v is None or not q.get("min", -math.inf) <= v <= q.get("max", math.inf)
-                rows.append([Path(file).name, n, "absente" if v is None else f"{v:.4g}", f"{q.get('min', '—')} à {q.get('max', '—')}", "**hors limite**" if bad else "OK"])
+                every = v if isinstance(v, list) else [] if v is None else [v]
+                bad = not every or not all(q.get("min", -math.inf) <= x <= q.get("max", math.inf) for x in every)
+                shown = "absente" if not every else f"{every[0]:.4g}" if len(every) == 1 else f"{min(every):.4g} à {max(every):.4g} ({len(every)} cas)"
+                rows.append([Path(file).name, n, shown, f"{q.get('min', '—')} à {q.get('max', '—')}", "**hors limite**" if bad else "OK"])
     return ["Schéma", "Mesure", "Valeur", "Limites", "Verdict"], rows, [], data
 
 

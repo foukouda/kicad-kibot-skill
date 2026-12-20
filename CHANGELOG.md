@@ -4,6 +4,7 @@
 
 ### Changed
 
+-   `sim_alim.py` reads the `.meas` results of schematics with `.step` and checks the limits on every step
 -   `kicad_check.py` also finds a per-user KiCad install (`%LOCALAPPDATA%\Programs\KiCad`)
 -   House board colours are now red `#A0141CF0` with white silkscreen, as on the finished boards:
     skeleton stackup and fabrication notes, `kibot_globals.yaml`, make_skeleton.py, references and
