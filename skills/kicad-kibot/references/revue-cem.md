@@ -57,6 +57,8 @@ Chaque constat est une piste : ouvrir le fichier et vérifier avant d'en parler.
 4. Carte complète des températures : `sim_chaleur.py`, voir [simulations.md](simulations.md). Un point chaud
    qui monte encore quand on affine le maillage n'est pas convergé : le dire.
 
+Carte à vendre : chaque résultat s'enregistre dans `marche.py`, voir [mise-sur-le-marche.md](mise-sur-le-marche.md).
+
 ## Ce qu'on rend à l'utilisateur
 
 Un tableau court (test, résultat, verdict), ce qui est corrigé, ce qui reste ouvert, et les limites.

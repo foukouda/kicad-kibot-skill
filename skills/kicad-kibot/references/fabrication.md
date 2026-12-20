@@ -58,7 +58,5 @@ alimentation, CEM et décharges, fabrication, ce qui reste à mesurer.
 
 ## Vendre la carte
 
-Un prototype qui marche ne suffit pas. Avant de vendre en Europe : essais CEM et dossier CE, RoHS, déchets
-électroniques (DEEE), notice et coordonnées. Peser pour faire payer relève de la métrologie légale, avec un instrument
-approuvé. Le logo open hardware engage à publier les sources. Ce sont des points à vérifier avec un laboratoire ou un
-organisme compétent : le skill ne donne pas d'avis juridique.
+Un prototype qui marche ne suffit pas : c'est l'étape 10, voir [mise-sur-le-marche.md](mise-sur-le-marche.md) et `marche.py`.
+Son premier verrou doit être ouvert **avant** de commander la carte. Le logo open hardware engage à publier les sources.

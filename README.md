@@ -71,7 +71,8 @@ un seul endroit, listé dans [Adapter le standard à un projet](#adapter-le-stan
 | **Garder le même style** | Les fiches donnent les cotes, couleurs et polices exactes du schéma et du PCB. `sch_style.py` contrôle une feuille et pose les panneaux de notes. |
 | **Modifier sans casser** | Une méthode pas à pas pour écrire dans un `.kicad_sch` ou un `.kicad_pcb` : copie de travail, avant/après en image, validation de l'utilisateur, recollage des seuls blocs modifiés. |
 | **Prouver chaque changement** | `kicad_check.py` compare l'ERC et le DRC avant et après. La netlist, les tracés par couche et les aperçus PDF/PNG complètent la preuve. |
-| **Avancer étape par étape** | `parcours.py` suit la carte en neuf étapes, du cadrage à la carte reçue, dans un fichier `PARCOURS.md`. |
+| **Avancer étape par étape** | `parcours.py` suit la carte en dix étapes, du cadrage à la mise en vente, dans un fichier `PARCOURS.md`. |
+| **Préparer la vente** | `marche.py` tient quatre verrous (conception, vraie carte, laboratoire, dossier) pour arriver à l'essai CEM avec toutes les chances de passer. |
 | **Relire la carte** | `revue.py` réunit ERC, DRC et les analyses de circuit, PCB, CEM, chaleur et SPICE en une commande et un rapport. |
 | **Simuler** | `sim_mesure.py` donne la précision et le bruit dans l'unité mesurée ; `sim_alim.py` simule les alimentations avec LTspice ; `sim_rayonnement.py` estime le champ rayonné par la carte et ses câbles ; `sim_chaleur.py` donne la carte des températures ; `sim_circuit.py` calcule le branchement à chaud, les décharges ESD, l'ondulation et le bus sur câble ; `sim_champ.py` calcule avec openEMS ce qu'un circuit bruyant envoie dans une piste sensible. |
 | **Commander la carte** | `fabrication.py` trace les Gerbers, fait le BOM et le placement pour JLCPCB, et refuse si une police ou un numéro de pièce manque. `serigraphie.py` écrit le nom et la version sur la carte. |
@@ -977,7 +978,20 @@ python -I parcours.py PROJET --done 5 --note "preuve"    # ferme une étape
 python -I parcours.py PROJET --reopen 4 --note "raison"  # la rouvre, avec les suivantes déjà fermées
 ```
 
-Les neuf étapes sont décrites dans [`parcours.md`](skills/kicad-kibot/references/parcours.md).
+Les dix étapes sont décrites dans [`parcours.md`](skills/kicad-kibot/references/parcours.md).
+
+### `marche.py`
+
+```
+python -I marche.py PROJET --init                  # crée Certification/ : profil, pièces, documents à remplir
+python -I marche.py PROJET --verrou conception     # code 1 tant que le verrou est fermé
+python -I marche.py PROJET --preuve chaleur --nature simulation --fichier SORTIE/chaleur.json
+```
+
+Aucune option ne force un contrôle. Une preuve est liée au cuivre, aux pièces et aux réglages de simulation : elle est périmée dès que
+l'un d'eux change. Détail et textes européens : [`mise-sur-le-marche.md`](skills/kicad-kibot/references/mise-sur-le-marche.md).
+`amdec.py PROJET --init`, puis `--pdf` : modes de panne de chaque pièce et étude de risques, dans un PDF daté que le fabricant signe.
+Tests : `python tools/test_marche.py`.
 
 ### `revue.py`
 
@@ -1705,8 +1719,9 @@ kicad-kibot-skill/
    │  ├─ pcb-style.md              style du PCB : couleurs, polices, éléments, plans, règles
    │  ├─ modifications-sures.md    ce qui est permis, déroulé, pièges KiCad 10 et Windows
    │  ├─ verification.md           ERC/DRC, netlist, aperçus, rendus 3D, animation
-   │  ├─ parcours.md               les neuf étapes d'une carte
+   │  ├─ parcours.md               les dix étapes d'une carte
    │  ├─ revue-cem.md              revue, CEM, chaleur : trier les constats
+   │  ├─ mise-sur-le-marche.md     vendre : textes, normes, essais, verrous
    │  ├─ simulations.md            les six simulations : remplir simulation.json
    │  ├─ fabrication.md            commande, version, carte reçue, fiche technique
    │  └─ github-process.md         issues, labels, jalons, PR, push
@@ -1720,6 +1735,8 @@ kicad-kibot-skill/
    │  ├─ fabrication.py            fichiers de commande JLCPCB
    │  ├─ avant_push.py             contrôle avant un push
    │  ├─ parcours.py               suivi des étapes (PARCOURS.md)
+   │  ├─ amdec.py                  modes de panne et étude de risques, PDF à signer
+   │  ├─ marche.py                 les quatre verrous avant la vente
    │  ├─ revue.py                  revue complète avec kicad-happy
    │  ├─ sim_mesure.py             précision et bruit d'une voie de mesure
    │  ├─ sim_alim.py               convertisseurs, LDO, filtres (LTspice, avec ltraw.py)

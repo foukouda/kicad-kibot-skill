@@ -45,6 +45,9 @@
 
 ### Added
 
+-   Step 10, selling the board: `marche.py` keeps four locks (design, real board, laboratory, file) that open only on proofs
+    bound to the copper, parts and simulation values; `mise-sur-le-marche.md` with the EU texts read on 2026-12-20,
+    failure modes of every part and risk study in a dated PDF for the manufacturer to sign (`amdec.py`), document models in `assets/certification/`, tests in `tools/test_marche.py`. Steps 8 and 9 ask it too for a board to be sold
 -   `sim_mesure.py`: noise and errors of a measuring channel, in volts and in the measured unit
 -   `sim_alim.py`: generic boost and buck in LTspice, linear regulators, input filters, limits on the project's own .asc files; self-test
 -   `sim_rayonnement.py`: field radiated by the board and its cables against class A or B (openEMS); self-test on a dipole

@@ -1,6 +1,6 @@
 # Le parcours d'une carte, étape par étape
 
-Une carte avance en neuf étapes. Le fichier `PARCOURS.md`, à la racine du projet, dit où elle en est.
+Une carte avance en dix étapes. Le fichier `PARCOURS.md`, à la racine du projet, dit où elle en est.
 On travaille **une étape à la fois** : la faire, montrer la preuve, attendre le « valide », la fermer.
 
 ```
@@ -14,6 +14,8 @@ python -I scripts/parcours.py <projet> --reopen 4 --note "routage J2 repris"
 - L'utilisateur peut demander une étape seule (« fais la CEM ») : la faire sans exiger les autres,
   et dire ce qui manque pour qu'elle soit fiable.
 - `--done` refuse de sauter une étape encore ouverte et demande une preuve dans `--note`.
+- **Carte à vendre** : `marche.py --init` dès l'étape 1. `--done 8` demande alors le verrou `conception`, `--done 9` le verrou `carte`,
+  `--done 10` le verrou `vente`. Carte pour soi : s'arrêter à l'étape 9.
 - Un changement du schéma ou du PCB rouvre l'étape touchée **et les suivantes déjà fermées** :
   une CEM faite avant le routage ne prouve rien après.
 
@@ -28,6 +30,7 @@ python -I scripts/parcours.py <projet> --reopen 4 --note "routage J2 repris"
 | 7. Chaleur | Pertes par pièce, point chaud, effet sur la mesure | `sim_chaleur.py`, [simulations.md](simulations.md) | Point chaud sous la limite au pire cas |
 | 8. Fabrication | Version sur la carte, stock, références, Gerbers | `fabrication.py`, [fabrication.md](fabrication.md), skills `bom`, `lcsc`, `jlcpcb` ou `pcbway` de kicad-happy | L'utilisateur valide la commande |
 | 9. Carte reçue | Mesurer, comparer aux calculs | Liste de [fabrication.md](fabrication.md), formulaire d'issue « carte reçue » | Écarts notés en issues |
+| 10. Mise sur le marché | Essais de laboratoire, dossier, déclaration, filières | `marche.py`, [mise-sur-le-marche.md](mise-sur-le-marche.md) | Les quatre verrous sont ouverts |
 
 ## Répartition avec kicad-happy
 

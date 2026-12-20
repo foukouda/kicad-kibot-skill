@@ -7,10 +7,12 @@ Usage
   python -I parcours.py PROJECT_DIR --done N --note "proof"  # close step N, once the user has validated it
   python -I parcours.py PROJECT_DIR --reopen N --note "why"  # open step N again, and every later one that was closed
 
+Steps 8, 9 and 10 also ask marche.py when the project has a Certification/ folder (10: always).
 The file is plain Markdown: it can also be edited by hand, only the box and the number of each line count.
 """
 import argparse
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -25,7 +27,9 @@ STEPS = (
     ("Chaleur", "Pertes connues, point le plus chaud sous la limite de la pièce"),
     ("Fabrication", "Pièces en stock, Gerbers relus, commande validée par l'utilisateur"),
     ("Carte reçue", "Mesures comparées aux calculs, écarts notés en issues"),
+    ("Mise sur le marché", "Les quatre verrous de marche.py sont ouverts, déclaration signée"),
 )
+LOCK = {8: "conception", 9: "carte", 10: "vente"}      # steps that a board meant to be sold cannot close without marche.py
 LINE = re.compile(r"^- \[([ x-])\] (\d+)\. (.*)$")
 MARK = {" ": "à faire", "x": "fait", "-": "hors parcours"}
 
@@ -36,6 +40,7 @@ def load(path):
         m = LINE.match(raw)
         if m and 1 <= int(m[2]) <= len(STEPS):
             state[int(m[2])] = (m[1], m[3].partition(" — ")[2])
+    state.setdefault(10, (" ", ""))      # files made when there were nine steps
     missing = [n for n in range(1, len(STEPS) + 1) if n not in state]
     if missing:
         sys.exit(f"{path}: step lines missing or damaged: {missing}")
@@ -93,6 +98,9 @@ def main():
         before = [n for n in range(1, a.done) if state[n][0] == " "]
         if before:
             sys.exit(f"step {a.done} cannot be closed: still open before it: {before}")
+        if a.done in LOCK and (a.done == 10 or (folder / "Certification").exists()):
+            if subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parent / "marche.py"), str(folder), "--verrou", LOCK[a.done]]).returncode:
+                sys.exit(f"\nstep {a.done} cannot be closed: marche.py keeps the lock {LOCK[a.done]!r} shut")
         state[a.done] = ("x", f"{date.today():%Y-%m-%d}, {note}")
     if a.reopen:
         if not note:

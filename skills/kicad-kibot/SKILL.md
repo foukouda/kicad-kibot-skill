@@ -1,6 +1,6 @@
 ---
 name: kicad-kibot
-description: Standard OPEN THRUST LAB pour les projets KiCad 10 + KiBot (template KDT_Hierarchical_KiBot) — démarrer un projet ou mettre un projet existant au standard, style graphique du schéma (A3, bandeaux rouges, panneaux DESCRIPTION / DESIGN NOTE / LAYOUT NOTE / CALCULS & BUDGET / TEST POINTS) et du PCB (sérigraphie en réserve, pastilles de test, couleurs des nets, tableau de versions), CI GitHub KiCad 10, README généré, process d'issues, parcours étape par étape (PARCOURS.md), revue de carte en une commande (ERC/DRC, circuit, PCB, CEM, chaleur, SPICE, avec les analyseurs de kicad-happy), fichiers de commande JLCPCB (Gerbers, BOM, placement), nom de version sur la carte, et les règles pour modifier un .kicad_sch ou un .kicad_pcb sans casser le travail de l'utilisateur (avant/après, preuve ERC/DRC). À charger avant de créer, restyler, vérifier, simuler, documenter ou modifier un projet KiCad, pour une question de CEM / marquage CE ou de chaleur sur une carte, pour « où en est la carte » ou « étape suivante », pour commander la carte ou pousser son dépôt, sa configuration KiBot ou son dépôt GitHub.
+description: Standard OPEN THRUST LAB pour les projets KiCad 10 + KiBot (template KDT_Hierarchical_KiBot) — démarrer un projet ou mettre un projet existant au standard, style graphique du schéma (A3, bandeaux rouges, panneaux DESCRIPTION / DESIGN NOTE / LAYOUT NOTE / CALCULS & BUDGET / TEST POINTS) et du PCB (sérigraphie en réserve, pastilles de test, couleurs des nets, tableau de versions), CI GitHub KiCad 10, README généré, process d'issues, parcours étape par étape (PARCOURS.md), revue de carte en une commande (ERC/DRC, circuit, PCB, CEM, chaleur, SPICE, avec les analyseurs de kicad-happy), fichiers de commande JLCPCB (Gerbers, BOM, placement), nom de version sur la carte, et les règles pour modifier un .kicad_sch ou un .kicad_pcb sans casser le travail de l'utilisateur (avant/après, preuve ERC/DRC). À charger avant de créer, restyler, vérifier, simuler, documenter ou modifier un projet KiCad, pour une question de CEM / marquage CE ou de chaleur sur une carte, pour « où en est la carte » ou « étape suivante », pour commander la carte, préparer sa certification, son étude de risques (AMDEC) et sa mise en vente, ou pousser son dépôt, sa configuration KiBot ou son dépôt GitHub.
 ---
 
 # KiCad 10 + KiBot : le standard OPEN THRUST LAB
@@ -48,7 +48,11 @@ OPEN_WEIGHT pour un encadré de câblage.
 ## Le parcours
 
 1 Cadrage et projet → 2 Schéma → 3 Simulation du circuit → 4 PCB → 5 Revue → 6 CEM → 7 Chaleur →
-8 Fabrication → 9 Carte reçue.
+8 Fabrication → 9 Carte reçue → 10 Mise sur le marché.
+
+**Carte destinée à la vente** : créer `Certification/` (`marche.py --init`) dès l'étape 1. Les étapes 8, 9 et 10 ne se ferment alors que
+si `marche.py` ouvre le verrou. Ne jamais contourner un contrôle, ni changer une limite ou le profil pour qu'il passe. Ne jamais
+dire « certifiée » : voir [mise-sur-le-marche.md](references/mise-sur-le-marche.md).
 
 Au début d'une session sur une carte, lancer `parcours.py <projet>` pour savoir où elle en est. Si
 `PARCOURS.md` n'existe pas, proposer de le créer. **Une étape à la fois** : la faire, montrer la preuve,
@@ -65,9 +69,10 @@ le parcours. Détail de chaque étape : [parcours.md](references/parcours.md).
 | Toute écriture dans un `.kicad_sch` / `.kicad_pcb` | [modifications-sures.md](references/modifications-sures.md) | `kicad_check.py`, `pcb_blocs.py` |
 | Vérifier, montrer un avant/après, rendre en 3D | [verification.md](references/verification.md) | `kicad_check.py`, `sch_preview.py` |
 | Où en est la carte, étape suivante | [parcours.md](references/parcours.md) | `parcours.py` |
-| Revue avant fabrication, CEM, marquage CE, ESD, chaleur | [revue-cem.md](references/revue-cem.md) | `revue.py` |
+| Revue avant fabrication, CEM, ESD, chaleur | [revue-cem.md](references/revue-cem.md) | `revue.py` |
 | Simuler : précision et bruit de mesure, alimentation, chaleur, branchement à chaud, décharge ESD, bus sur câble, couplage par les champs, rayonnement | [simulations.md](references/simulations.md) | `sim_mesure.py`, `sim_alim.py`, `sim_chaleur.py`, `sim_circuit.py`, `sim_champ.py`, `sim_rayonnement.py` |
-| Commander (Gerbers, BOM, placement), nom de version, fiche technique, carte reçue, vendre | [fabrication.md](references/fabrication.md) | `fabrication.py`, `serigraphie.py` |
+| Commander (Gerbers, BOM, placement), nom de version, fiche technique, carte reçue | [fabrication.md](references/fabrication.md) | `fabrication.py`, `serigraphie.py` |
+| Vendre la carte, certification, marquage CE, étude de risques, modes de panne (AMDEC, FMEA), préparer le laboratoire d'essai | [mise-sur-le-marche.md](references/mise-sur-le-marche.md) | `marche.py`, `amdec.py` |
 | Issues, PR, branches, push | [github-process.md](references/github-process.md) | `avant_push.py`, `.github/github_setup.py` du projet |
 
 ## Scripts (dossier `scripts/`, Python 3.10+, lancer avec `python -I`)
@@ -83,7 +88,9 @@ le parcours. Détail de chaque étape : [parcours.md](references/parcours.md).
 | `serigraphie.py cartouche COPIE …` ou `controle CARTE` | Avec le Python de KiCad : cartouche du nom avec la version, et collisions d'un dessin avec les pastilles, pièces et textes. |
 | `fabrication.py PROJET SORTIE [--sans …] [--compare ANCIEN.zip]` | Gerbers, perçages, BOM et placement pour JLCPCB, contrôlés. Refuse si une police ou un numéro de pièce manque. |
 | `avant_push.py PROJET` | Avant un push : README que la CI effacerait, chemins personnels et clés, gros fichiers, Gerbers périmés, commits distants. |
-| `parcours.py PROJET [--init] [--done N --note …]` | Suivi des neuf étapes dans `PARCOURS.md`. |
+| `parcours.py PROJET [--init] [--done N --note …]` | Suivi des dix étapes dans `PARCOURS.md`. |
+| `amdec.py PROJET [--init] [--pdf]` | AMDEC : modes de panne de chaque pièce, notes, actions ; étude de risques en PDF daté, avec les cases à signer par le fabricant. |
+| `marche.py PROJET [--init] [--verrou conception] [--preuve ID …]` | Quatre verrous avant la vente : conception, vraie carte, laboratoire, dossier. Lit les résultats des simulations, refuse une marge plus petite que l'incertitude et une preuve faite sur un autre cuivre. |
 | `revue.py PROJET SORTIE [--only emc] [--spice] [--compare revue.json]` | ERC/DRC + analyseurs de kicad-happy en une commande ; rapport `revue.md`, comparaison avant/après. Demande le plugin kicad-happy. |
 | `sim_mesure.py PROJET SORTIE` | Bruit et erreurs d'une voie de mesure, en volts et dans l'unité mesurée. |
 | `sim_alim.py PROJET SORTIE [--only …]` | Boost et buck (LTspice), régulateurs linéaires, filtres d'entrée, et limites sur les `.asc` du projet. |
